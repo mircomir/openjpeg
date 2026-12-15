@@ -336,9 +336,19 @@ comes from the fork's own commits). Findings:
 
 1. #1657 applied (exact upstream 2-line DWT fix, no test — upstream
    has none; dynamically verified before and after).
-2. Evaluate the remaining security-relevant candidates from the full
-   PR rescan (#1131/#1442/#1219/#1171), one at a time. #1624/#1616
-   (CVE-2023-39327) are on hold: skipped, to re-verify in the future
-   (see "Fixes evaluated but NOT applied").
-3. Build + `ctest` before tagging.
-4. `v2.6.1` tag at release time.
+2. Security queue from the full PR rescan: **exhausted (2026-12-15)** —
+   #1624/#1616 (CVE-2023-39327) skipped, to re-verify in the future;
+   #1131/#1442/#1219/#1171 skipped (see "Fixes evaluated but NOT
+   applied").
+3. Pre-release check (2026-12-15): full Release build with
+   `BUILD_TESTING=ON` + `BUILD_THIRDPARTY=ON` succeeded (note: the
+   fork defaults `BUILD_TESTING` to OFF, and `compare_images` requires
+   TIFF, so the tests need the bundled thirdparty); ctest
+   self-contained suite: **34/34 passed** (tile encoder/decoder,
+   random tile access, decode-area, outfor-too-long, unit tests —
+   includes the #1558/#1674/#1664/#1665/#1699 regressions).
+   Data-dependent tests (`ETS-*`/`NR-*`/`testjp2`, ~1300) were NOT run:
+   they need an `openjpeg-data` clone at `../data` (or
+   `OPJ_DATA_ROOT`) — optional, not done.
+4. Remaining release steps (user): merge `2_6_1` into `RB-2.6`, tag
+   `v2.6.1`, delete `patched_master`.
