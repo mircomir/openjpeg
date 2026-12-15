@@ -82,8 +82,8 @@ dynamically (ASan) before applying (repro details below).
 - Verification:
   - Static: fork context identical to the upstream diff; the new formula
     matches the real allocation; no change when `x0 % dx == 0`.
-  - Dynamic (ASan, MSVC, out-of-repo temp tree
-    `C:\Users\Miranda_Mirco\AppData\Local\Temp\opencode\oj1693`, kept for
+  - Dynamic (ASan, MSVC, out-of-repo temp tree in a machine-local
+    temp directory, kept for
     re-runs): the repro builds an `opj_image_t` exactly as the decoder
     would produce it — image `x0 = 2, x1 = 24, y0 = 0, y1 = 24`, one
     component `dx = dy = 3`, `w = 7, h = 8` (224-byte `OPJ_INT32` buffer),
@@ -145,6 +145,34 @@ dynamically (ASan) before applying (repro details below).
 
 ## Upstream fixes NOT yet reviewed (to examine one by one)
 
+Full rescan of ALL open upstream PRs (73 as of 2026-12-15) — the
+previous list below only covered the core security ones. New
+candidates found by the rescan:
+
+Core library (security-relevant, to evaluate):
+- **#1624** (jeffspahr) — reject zero-progress packet headers
+  (CVE-2023-39327); check whether the fork is affected
+- **#1616** (xcawolfe-amzn) — CVE-2023-39327: stop excessive loop
+  errors (alternative approach to #1624)
+- **#1131** (robbiejones96) — buffer overflows in jp2/jpwl
+  compress/decompress (old PR; verify against the fork first)
+- **#1442** (pauldreik) — demonstrates undefined behaviour in
+  `opj_decompress` (verify relevance)
+- **#1219** (jarrelscy) — j2k.c/t2.c changes to decode truncated JP2
+  (robustness; check overlap with the backported fixes)
+- **#1171** (szukw000) — gcc-8.2.0 warnings: possible buffer overflow
+  (old PR; verify against the fork first)
+
+Test infrastructure (not fixes — skip unless requested):
+- #1645 (opj_compress_fuzzer), #1639 (fuzz_jp2_metadata), #1615
+  (fuzzer suite for OSS-Fuzz coverage)
+
+Remaining open PRs (non-security: build/CI/features, or old/peripheral
+— skipped unless requested): #1646, #1554, #1584, #1523, #1458,
+#1434, #1425, #1251, #1242, #1245, #1212, #1176, #1156, #1153, #1142,
+#1110, #1097, #1051, #1034, #881, #874, #772, #756, #741 (JPIP),
+#714, #692 (JPIP), #582, #527, #526, #525.
+
 Security (JPIP tool only) — **skipped as a group (user decision,
 2026-12-15)**: `BUILD_JPIP` is OFF by default
 (`CMakeLists.txt:234`) and the JPIP tool is never built in the fork
@@ -200,11 +228,11 @@ Non-security (optional assessment):
   (fix #1699 + test + NEWS/CHANGELOG) → `4ebde221` (README "About this
   fork" + `doc/Agents/` handoff) → `25f56422` (AGENTS.md + handoff
   rewritten in English) → `ad3b9cd7` (fix #1693 + NEWS/CHANGELOG)
-- **Not committed:**
-  - `doc/Agents/HANDOFF.md`: #1693 moved to the applied fixes
-  - `AGENTS.md`: the release is referenced as "2.6" (the exact patch
-    release is tracked in this handoff, not in AGENTS.md); user-language
-    note removed (public repo)
+  → `a2fd740f` (AGENTS.md generic references; handoff: #1693 applied)
+  → `da496ccc` (AGENTS.md: NEWS/CHANGELOG upkeep; handoff: #1690
+  skipped as duplicate) → `b61b79dd` (SOVERSION 7 → 8; NEWS API/ABI
+  statement; handoff: API/ABI audit)
+- Working tree: clean (no uncommitted changes).
 
 ## API/ABI audit against v2.5.4 (2026-12-15)
 
@@ -230,16 +258,18 @@ comes from the fork's own commits). Findings:
   replaced with an accurate API/ABI statement.
 - SOVERSION: **bumped 7 → 8 (user decision, 2026-12-15)** —
   `CMakeLists.txt` updated (history table comment + default value).
-  NEWS/CMake/handoff changes to be committed together.
+  NEWS/CMake/handoff changes committed in `b61b79dd`.
 
 ## Next steps
 
-1. #1657: dynamic verification in progress — `repro_1657` (119x53,
-   5 levels, tile 117x53) currently dies in `opj_j2k_setup_encoder`
-   (`j2k.c:8062`, divide-by-zero, `cp->th == 0`) before reaching the
-   DWT; figure out why, then complete the unpatched/patched comparison.
-   Decision pending.
-2. Commit the `NEWS.md` API/ABI fix + SOVERSION bump + handoff
-   updates.
+1. #1657: dynamic verification in progress — repro fixed (in 2.5.x the
+   caller must set `image->x0/x1/y0/y1` after `opj_image_create`, and
+   `opj_read_header` takes the stream first). Unpatched run: lossless
+   encode returns TRUE but the JP2 contains only header boxes (no
+   `jp2c`); lossy encode NULL-derefs in `opj_j2k_get_tile_data`
+   (`j2k.c:12937`). Investigate both before the unpatched/patched
+   comparison. Decision pending.
+2. Evaluate the new security-relevant candidates from the full PR
+   rescan (#1624/#1616 first — CVE-2023-39327), one at a time.
 3. Build + `ctest` before committing/tagging.
 4. Fix commits + `v2.6.1` tag at release time.

@@ -16,6 +16,10 @@ pending queue, and the decision log.
 
 - All documentation, code comments, NEWS/CHANGELOG entries, and commit
   messages are written in **English**.
+- Repository content must stay generic: no absolute paths, no
+  references to the machine the work is done on, and no
+  machine-specific toolchain versions or configuration details (the
+  repository is public).
 
 ## Handoff
 
