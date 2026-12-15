@@ -1,5 +1,27 @@
 # Changelog
 
+## [v2.6.1](https://github.com/mircomir/openjpeg/releases/v2.6.1) (2026-12-15)
+
+[Full Changelog](https://github.com/mircomir/openjpeg/compare/v2.5.4...v2.6.1)
+
+**Merged pull requests:**
+
+- Backport of unmerged crash/security fixes (upstream [\#1640](https://github.com/uclouvain/openjpeg/pull/1640), [\#1649](https://github.com/uclouvain/openjpeg/pull/1649), [\#1651](https://github.com/uclouvain/openjpeg/pull/1651), [\#1661](https://github.com/uclouvain/openjpeg/pull/1661), [\#1662](https://github.com/uclouvain/openjpeg/pull/1662), [\#1664](https://github.com/uclouvain/openjpeg/pull/1664), [\#1665](https://github.com/uclouvain/openjpeg/pull/1665), [\#1674](https://github.com/uclouvain/openjpeg/pull/1674)) [\#3](https://github.com/mircomir/openjpeg/pull/3) ([mircomir](https://github.com/mircomir))
+- add support for EXIF/XMP metadata saved by Photoshop
+- add image resolution boxes
+- opj\_dwt: fix data loss / assert in the forward DWT horizontal pass when a resolution level has zero width [\#1657](https://github.com/uclouvain/openjpeg/pull/1657) ([nico](https://github.com/nico))
+- opj\_j2k: fix out-of-bounds read in opj\_j2k\_get\_tile\_data() when the image origin is not a multiple of the component subsampling [\#1693](https://github.com/uclouvain/openjpeg/pull/1693) ([takerusaito4187](https://github.com/takerusaito4187))
+- tcd: avoid division by zero in opj\_tcd\_get\_decoded\_tile\_size() when a subsampled component has zero width (with unit test) [\#1699](https://github.com/uclouvain/openjpeg/pull/1699) ([provos](https://github.com/provos))
+- MCO marker decoding: do not reset m\_dc\_level\_shift when number of stages is zero [\#1666](https://github.com/uclouvain/openjpeg/pull/1666) ([rouault](https://github.com/rouault))
+- opj\_j2k: fix invalid tile part index error when decoding tiles with interleaved tile-parts [\#1644](https://github.com/uclouvain/openjpeg/pull/1644) ([mbklein](https://github.com/mbklein))
+- NEON-optimize 5-3 and 9-7 IDWT [\#1629](https://github.com/uclouvain/openjpeg/pull/1629), [\#1630](https://github.com/uclouvain/openjpeg/pull/1630) ([nico](https://github.com/nico))
+- Remove unused variables and unused function (warning fixes) [\#1632](https://github.com/uclouvain/openjpeg/pull/1632) ([nico](https://github.com/nico))
+- Add support for building Openjpeg on Windows ARM64 [\#1623](https://github.com/uclouvain/openjpeg/pull/1623) ([MugundanMCW](https://github.com/MugundanMCW))
+- opj\_pi\_initialise\_encode(): avoid potential integer overflow leading to insufficient memory allocation [\#1628](https://github.com/uclouvain/openjpeg/pull/1628) ([rouault](https://github.com/rouault))
+- Fix heap buffer overflow in opj\_j2k\_read\_sod [\#1621](https://github.com/uclouvain/openjpeg/pull/1621) ([PGZXB](https://github.com/PGZXB))
+- Increase cmake\_minimum\_required 3.5 -\> 3.10 [\#1609](https://github.com/uclouvain/openjpeg/pull/1609) ([laumann](https://github.com/laumann))
+- Handle '-lpthread', fix pkgconfig 'deps' generation [\#1596](https://github.com/uclouvain/openjpeg/pull/1596) ([dg0yt](https://github.com/dg0yt))
+
 ## [v2.5.4](https://github.com/uclouvain/openjpeg/releases/v2.5.4) (2025-09-20)
 
 [Full Changelog](https://github.com/uclouvain/openjpeg/compare/v2.5.3...v2.5.4)
@@ -1003,34 +1025,34 @@
 - Formatted the readme file [\#507](https://github.com/uclouvain/openjpeg/pull/507) ([htmfilho](https://github.com/htmfilho))
 
 ## [version.2.1](https://github.com/uclouvain/openjpeg/releases/tag/version.2.1) (2014-04-29)
-List of fixed issues and enhancements unavailable, see [NEWS](https://github.com/uclouvain/openjpeg/blob/master/NEWS.md) or [Full Changelog](https://github.com/uclouvain/openjpeg/compare/version.2.0.1...version.2.1)
+List of fixed issues and enhancements unavailable, see [NEWS](NEWS.md) or [Full Changelog](https://github.com/uclouvain/openjpeg/compare/version.2.0.1...version.2.1)
 
 ## [version.2.0.1](https://github.com/uclouvain/openjpeg/releases/tag/version.2.0.1) (2014-04-22)
-List of fixed issues and enhancements unavailable, see [NEWS](https://github.com/uclouvain/openjpeg/blob/master/NEWS.md) or [Full Changelog](https://github.com/uclouvain/openjpeg/compare/version.1.5.2...version.2.0.1)
+List of fixed issues and enhancements unavailable, see [NEWS](NEWS.md) or [Full Changelog](https://github.com/uclouvain/openjpeg/compare/version.1.5.2...version.2.0.1)
 
 ## [version.1.5.2](https://github.com/uclouvain/openjpeg/releases/tag/version.1.5.2) (2014-03-28)
-List of fixed issues and enhancements unavailable, see [NEWS](https://github.com/uclouvain/openjpeg/blob/master/NEWS.md) or [Full Changelog](https://github.com/uclouvain/openjpeg/compare/version.2.0...version.1.5.2)
+List of fixed issues and enhancements unavailable, see [NEWS](NEWS.md) or [Full Changelog](https://github.com/uclouvain/openjpeg/compare/version.2.0...version.1.5.2)
 
 ## [version.2.0](https://github.com/uclouvain/openjpeg/releases/tag/version.2.0) (2014-03-28)
-List of fixed issues and enhancements unavailable, see [NEWS](https://github.com/uclouvain/openjpeg/blob/master/NEWS.md) or [Full Changelog](https://github.com/uclouvain/openjpeg/compare/version.1.5.1...version.2.0)
+List of fixed issues and enhancements unavailable, see [NEWS](NEWS.md) or [Full Changelog](https://github.com/uclouvain/openjpeg/compare/version.1.5.1...version.2.0)
 
 ## [version.1.5.1](https://github.com/uclouvain/openjpeg/releases/tag/version.1.5.1) (2012-09-13)
-List of fixed issues and enhancements unavailable, see [NEWS](https://github.com/uclouvain/openjpeg/blob/master/NEWS.md) or [Full Changelog](https://github.com/uclouvain/openjpeg/compare/version.1.5...version.1.5.1)
+List of fixed issues and enhancements unavailable, see [NEWS](NEWS.md) or [Full Changelog](https://github.com/uclouvain/openjpeg/compare/version.1.5...version.1.5.1)
 
 ## [version.1.5](https://github.com/uclouvain/openjpeg/releases/tag/version.1.5) (2012-02-07)
-List of fixed issues and enhancements unavailable, see [NEWS](https://github.com/uclouvain/openjpeg/blob/master/NEWS.md) or [Full Changelog](https://github.com/uclouvain/openjpeg/compare/version.1.3...version.1.5)
+List of fixed issues and enhancements unavailable, see [NEWS](NEWS.md) or [Full Changelog](https://github.com/uclouvain/openjpeg/compare/version.1.3...version.1.5)
 
 ## [version.1.3](https://github.com/uclouvain/openjpeg/releases/tag/version.1.3) (2011-07-03)
-List of fixed issues and enhancements unavailable, see [NEWS](https://github.com/uclouvain/openjpeg/blob/master/NEWS.md) or [Full Changelog](https://github.com/uclouvain/openjpeg/compare/version.1.4...version.1.3)
+List of fixed issues and enhancements unavailable, see [NEWS](NEWS.md) or [Full Changelog](https://github.com/uclouvain/openjpeg/compare/version.1.4...version.1.3)
 
 ## [version.1.4](https://github.com/uclouvain/openjpeg/releases/tag/version.1.4) (2011-07-03)
-List of fixed issues and enhancements unavailable, see [NEWS](https://github.com/uclouvain/openjpeg/blob/master/NEWS.md) or [Full Changelog](https://github.com/uclouvain/openjpeg/compare/version.1.2...version.1.4)
+List of fixed issues and enhancements unavailable, see [NEWS](NEWS.md) or [Full Changelog](https://github.com/uclouvain/openjpeg/compare/version.1.2...version.1.4)
 
 ## [version.1.2](https://github.com/uclouvain/openjpeg/releases/tag/version.1.2) (2007-06-04)
-List of fixed issues and enhancements unavailable, see [NEWS](https://github.com/uclouvain/openjpeg/blob/master/NEWS.md) or [Full Changelog](https://github.com/uclouvain/openjpeg/compare/version.1.1...version.1.2)
+List of fixed issues and enhancements unavailable, see [NEWS](NEWS.md) or [Full Changelog](https://github.com/uclouvain/openjpeg/compare/version.1.1...version.1.2)
 
 ## [version.1.1](https://github.com/uclouvain/openjpeg/releases/tag/version.1.1) (2007-01-31)
-List of fixed issues and enhancements unavailable, see [NEWS](https://github.com/uclouvain/openjpeg/blob/master/NEWS.md) or [Full Changelog](https://github.com/uclouvain/openjpeg/compare/version.1.0...version.1.1)
+List of fixed issues and enhancements unavailable, see [NEWS](NEWS.md) or [Full Changelog](https://github.com/uclouvain/openjpeg/compare/version.1.0...version.1.1)
 
 
 

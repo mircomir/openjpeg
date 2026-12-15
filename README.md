@@ -1,10 +1,14 @@
 # OPENJPEG Library and Applications
 
-## Unmaintained repository
+## About this fork
 
-This repository should be considered unmaintained. Commits may appear from time
-to time depending on committer interest and mood, but no committer currently feel
-responsible to regularly review tickets or pull requests.
+This is an **unofficial, experimental** fork of OpenJPEG. It is **not a
+security-oriented** version: while a number of upstream security fixes have
+been backported into it, the code has not been audited or tested as a
+security release, and no security guarantees are made.
+
+No CI test suite is run for this fork, so changes are not verified
+automatically before being released.
 
 ## What is OpenJPEG ? 
 
@@ -52,9 +56,9 @@ The library is developed and maintained by the Image and Signal Processing Group
 
 See [LICENSE][link-license] for license and copyright information.
 
-See [INSTALL](https://github.com/uclouvain/openjpeg/blob/master/INSTALL.md) for installation procedures.
+See [INSTALL](INSTALL.md) for installation procedures.
 
-See [NEWS](https://github.com/uclouvain/openjpeg/blob/master/NEWS.md) for user visible changes in successive releases.
+See [NEWS](NEWS.md) for user visible changes in successive releases.
 
 ## Deprecated components
 
