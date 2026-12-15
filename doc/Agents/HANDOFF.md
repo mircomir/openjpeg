@@ -252,7 +252,11 @@ Non-security (optional assessment):
   → `a2fd740f` (AGENTS.md generic references; handoff: #1693 applied)
   → `da496ccc` (AGENTS.md: NEWS/CHANGELOG upkeep; handoff: #1690
   skipped as duplicate) → `b61b79dd` (SOVERSION 7 → 8; NEWS API/ABI
-  statement; handoff: API/ABI audit)
+  statement; handoff: API/ABI audit) → `944e9b9b` (AGENTS.md
+  no-machine-specific-content rule; handoff: remove absolute temp
+  path, log full 73-PR rescan) → `57136891` (fix #1657, exact
+  upstream 2-line DWT fix; NEWS/CHANGELOG; handoff: #1657 verified +
+  applied)
 - Working tree: clean (no uncommitted changes).
 
 ## API/ABI audit against v2.5.4 (2026-12-15)
