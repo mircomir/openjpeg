@@ -142,6 +142,31 @@ dynamically (ASan) before applying (repro details below).
   output on truncated codestreams, and upstream includes no test. Diff
   already analyzed, applies cleanly to the fork (2 hunks, `t2.c`
   ~1440/~1479) if it were ever wanted.
+- **upstream PR #1624 / #1616** (CVE-2023-39327) — reject
+  zero-progress packet headers in `opj_t2_decode_packets()`. Analysis
+  + verification (2026-12-15): **DoS only** (CWE-835, no memory
+  corruption) — a crafted J2K (the PR's embedded minimal codestream,
+  `Scod=0x03`, no EPH) makes the PI loop spin over its full
+  (craftable, large) packet count: `opj_t2_read_packet_header()`'s
+  `!l_present` path returns `OPJ_TRUE` with 0 bytes consumed
+  (`t2.c:1198-1200`), so the loop makes no progress. The loop exists
+  verbatim in the fork (`t2.c:458`); confirmed dynamically
+  (ASan+Debug): 240+ s of decode with no progress, killed. The fork
+  already contains the v2.5.3 partial mitigation (#1547, "EPH markers
+  are required", `t2.c:1173`/`1363`), which covers only the
+  with-EPH PoC. #1624 is the root-cause fix (a headers-exhausted flag
+  + `resno_decoded` finalization) with a self-contained unit test
+  (`tests/unit/testissue1472_noeph.c`; the openjpeg-data fixture
+  part auto-skips when the data root is absent); all PR contexts
+  match the fork exactly. #1616 is the alternative: a 100k-iteration
+  cap, no test. The fix was NOT applied and the patched run was not
+  executed (only the unpatched hang was verified). Debian reference
+  (2026-12-15): the same CVE is `vulnerable / postponed (Minor
+  issue, revisit when fixed upstream)` on all Debian releases;
+  upstream master is still affected (both PRs open).
+  **User decision: skip, mark for future re-verification
+  (2026-12-15)** — revisit if upstream merges #1624 or Debian ships a
+  fix.
 
 ## Upstream fixes NOT yet reviewed (to examine one by one)
 
@@ -150,22 +175,6 @@ previous list below only covered the core security ones. New
 candidates found by the rescan:
 
 Core library (security-relevant, to evaluate):
-- **#1624** (jeffspahr) — reject zero-progress packet headers
-  (CVE-2023-39327). Static analysis (2026-12-15): the vulnerable loop
-  exists verbatim in the fork (`t2.c:458`, `opj_t2_decode_packets`);
-  when the packet-header source is exhausted,
-  `opj_t2_read_packet_header()` takes the `!l_present` path and
-  returns `OPJ_TRUE` with 0 bytes consumed (`t2.c:1198-1200`), so the
-  PI loop iterates the full (craftable, large) packet count without
-  progress → DoS "large loop" (CWE-835). The PR is the root-cause fix
-  (a `headers_exhausted` flag breaks the loop + `resno_decoded`
-  finalization for MCT consistency) and includes a self-contained unit
-  test (embedded minimal codestream, no external fixtures required).
-  All PR contexts match the fork exactly. A repro using the PR's
-  embedded codestream is prepared in the temp verification tree.
-- **#1616** (xcawolfe-amzn) — CVE-2023-39327: stop excessive loop
-  errors (alternative approach to #1624: a hard 100k-iteration cap per
-  POC loop). Simpler but brute-force; no test. Prefer #1624.
 - **#1131** (robbiejones96) — buffer overflows in jp2/jpwl
   compress/decompress (old PR; verify against the fork first)
 - **#1442** (pauldreik) — demonstrates undefined behaviour in
@@ -295,9 +304,9 @@ comes from the fork's own commits). Findings:
 
 1. #1657 applied (exact upstream 2-line DWT fix, no test — upstream
    has none; dynamically verified before and after).
-2. Evaluate the new security-relevant candidates from the full PR
-   rescan (#1624/#1616 first — CVE-2023-39327; #1624 static analysis
-   done and logged above, repro prepared in the temp tree), one at a
-   time.
+2. Evaluate the remaining security-relevant candidates from the full
+   PR rescan (#1131/#1442/#1219/#1171), one at a time. #1624/#1616
+   (CVE-2023-39327) are on hold: skipped, to re-verify in the future
+   (see "Fixes evaluated but NOT applied").
 3. Build + `ctest` before tagging.
 4. `v2.6.1` tag at release time.
