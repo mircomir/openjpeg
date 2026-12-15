@@ -9,6 +9,7 @@
 - Backport of unmerged crash/security fixes (upstream [\#1640](https://github.com/uclouvain/openjpeg/pull/1640), [\#1649](https://github.com/uclouvain/openjpeg/pull/1649), [\#1651](https://github.com/uclouvain/openjpeg/pull/1651), [\#1661](https://github.com/uclouvain/openjpeg/pull/1661), [\#1662](https://github.com/uclouvain/openjpeg/pull/1662), [\#1664](https://github.com/uclouvain/openjpeg/pull/1664), [\#1665](https://github.com/uclouvain/openjpeg/pull/1665), [\#1674](https://github.com/uclouvain/openjpeg/pull/1674)) [\#3](https://github.com/mircomir/openjpeg/pull/3) ([mircomir](https://github.com/mircomir))
 - add support for EXIF/XMP metadata saved by Photoshop
 - add image resolution boxes
+- tcd: avoid division by zero in opj\_tcd\_get\_decoded\_tile\_size() when a subsampled component has zero width (with unit test) [\#1699](https://github.com/uclouvain/openjpeg/pull/1699) ([provos](https://github.com/provos))
 - MCO marker decoding: do not reset m\_dc\_level\_shift when number of stages is zero [\#1666](https://github.com/uclouvain/openjpeg/pull/1666) ([rouault](https://github.com/rouault))
 - opj\_j2k: fix invalid tile part index error when decoding tiles with interleaved tile-parts [\#1644](https://github.com/uclouvain/openjpeg/pull/1644) ([mbklein](https://github.com/mbklein))
 - NEON-optimize 5-3 and 9-7 IDWT [\#1629](https://github.com/uclouvain/openjpeg/pull/1629), [\#1630](https://github.com/uclouvain/openjpeg/pull/1630) ([nico](https://github.com/nico))
