@@ -5,17 +5,17 @@ Guidelines for AI agents working in this repository.
 ## What this repository is
 
 Unofficial, experimental fork of [OpenJPEG](https://github.com/uclouvain/openjpeg)
-(2.5.x base) being prepared as release **2.6.1** on branch `2_6_1`. The work
-consists of backporting selected upstream security fixes, one at a time,
-under explicit user decision. See `doc/Agents/HANDOFF.md` for the current
-state, the pending queue, and the decision log.
+(2.5.x base) preparing the **2.6** release. The exact patch release and
+the working branch are tracked in `doc/Agents/HANDOFF.md`. The work
+consists of
+backporting selected upstream security fixes, one at a time, under explicit
+user decision. See `doc/Agents/HANDOFF.md` for the current state, the
+pending queue, and the decision log.
 
 ## Language
 
 - All documentation, code comments, NEWS/CHANGELOG entries, and commit
   messages are written in **English**.
-- The user speaks Italian; conversation with the user happens in Italian,
-  but everything written into the repository stays in English.
 
 ## Handoff
 
@@ -34,15 +34,15 @@ verification results, release steps.
   outside the repository) when the claim is not obvious.
 - Keep backports minimal and faithful to the upstream fix; do not rewrite or
   extend them.
-- When applying a fix, update the 2.6.1 sections of `NEWS.md` and
-  `CHANGELOG.md` in the existing style:
+- When applying a fix, update the current release sections of `NEWS.md`
+  and `CHANGELOG.md` in the existing style:
   - "Security fixes" bullet;
   - "Merged pull requests" entry with the upstream PR link
     (`https://github.com/uclouvain/openjpeg/pull/NNNN`) and the author.
 - Fork-specific links (release/compare pages) use
   `https://github.com/mircomir/openjpeg/...`.
-- Commit on branch `2_6_1`; name the upstream PR number in the commit
-  message.
+- Commit on the current release branch (tracked in the handoff); name the
+  upstream PR number in the commit message.
 
 ## Build & test
 

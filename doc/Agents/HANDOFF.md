@@ -62,12 +62,10 @@ Changes:
   4:2:2 odd offset, h=0) — hardcoded in-memory J2K stream, no file
 - `NEWS.md` + `CHANGELOG.md`: entries in the 2.6.1 section
 
-## Fix IN REVIEW — awaiting user decision
-
 ### upstream PR #1693 — heap-buffer-overflow in `opj_j2k_get_tile_data()`
-**Status:** full analysis + static and dynamic verification done (2026-12-15).
-The fix is currently in the working tree (`src/lib/openjp2/j2k.c` only,
-NOT committed). User decision pending.
+Commit `ad3b9cd7`. **User decision:** apply without a regression test (the
+upstream PR includes none). Changelog updated. The bug was verified
+dynamically (ASan) before applying (repro details below).
 - Bug: `opj_get_tile_dimensions()` (`src/lib/openjp2/j2k.c:12889`) uses
   `ceildiv(x1 - x0, dx)` for `l_image_width`, but the actual buffer width
   (computed by the same file at `j2k.c:12502-12509` for `comp->w`) is
@@ -99,9 +97,7 @@ NOT committed). User decision pending.
     `x0 = 2` that is not a multiple of `dx`; the bug manifests for any
     `x0 % dx != 0` geometry (e.g. a decoded codestream with
     `XOsiz = 2, XRsiz = 3`).
-- Upstream includes no test. To decide: apply as-is, apply + regression
-  test (encoder-API style: build the image above, encode, expect a clean
-  run under ASan), or skip.
+- Upstream includes no test; per the user decision, none was added.
 
 ## Fixes evaluated but NOT applied
 
@@ -171,20 +167,17 @@ Non-security (optional assessment):
 
 - Branch: `2_6_1`, commits: `4a6575c8` (release prep) → `16215fc3`
   (fix #1699 + test + NEWS/CHANGELOG) → `4ebde221` (README "About this
-  fork" + `doc/Agents/` handoff)
+  fork" + `doc/Agents/` handoff) → `25f56422` (AGENTS.md + handoff
+  rewritten in English) → `ad3b9cd7` (fix #1693 + NEWS/CHANGELOG)
 - **Not committed:**
-  - `AGENTS.md` (NEW, repo root): agent guidelines — handoff kept in
-    `doc/Agents`, all repository content in English, backport workflow,
-    build/test notes
-  - `doc/Agents/HANDOFF.md`: rewritten in English (per the new language
-    rule) + #1693 verification results
-  - `src/lib/openjp2/j2k.c`: #1693 fix (2 lines, exact upstream patch) —
-    awaiting the user decision
+  - `doc/Agents/HANDOFF.md`: #1693 moved to the applied fixes
+  - `AGENTS.md`: the release is referenced as "2.6" (the exact patch
+    release is tracked in this handoff, not in AGENTS.md); user-language
+    note removed (public repo)
 
 ## Next steps
 
-1. User decision on #1693 (apply / apply + regression test / skip).
-2. Sequential review of #1695, #1690 (+ duplicate check #1667/#1653/#1657).
-3. Optional JPIP fix group (if the JPIP tool is built in the fork).
-4. Build + `ctest` before committing/tagging.
-5. Fix commits + `v2.6.1` tag at release time.
+1. Sequential review of #1695, #1690 (+ duplicate check #1667/#1653/#1657).
+2. Optional JPIP fix group (if the JPIP tool is built in the fork).
+3. Build + `ctest` before committing/tagging.
+4. Fix commits + `v2.6.1` tag at release time.
