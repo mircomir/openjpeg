@@ -101,6 +101,26 @@ dynamically (ASan) before applying (repro details below).
 
 ## Fixes evaluated but NOT applied
 
+- **upstream PR #1690** (Dec 2, takerusaito4187) — clamp
+  `minimum_num_resolutions` to 1 when `numresolutions == m_reduce`
+  (`tcd.c` `opj_tcd_init_tile()`; prevents the OOB read in
+  `opj_tcd_get_decoded_tile_size()` / SEGV in `opj_tcd_decode_tile()`
+  reachable via `opj_set_decoded_resolution_factor()` + crafted JP2).
+  **Already covered by the fork**: the #1640 backport (commit `bdc11ff1`)
+  contains the identical one-line `<=` clamp (+ comment) at `tcd.c:881`;
+  verified with `git blame` (v2.5.4 base had the buggy `<`).
+  **User decision: skip (2026-12-15)** — duplicate.
+- **upstream PR #1695** (Dec 10, piyush295) — integer overflow in
+  `opj_get_encoding_packet_count()` (`pi.c:1600`, unguarded 4-way
+  multiplication) → undersized `p_packet_size` allocation. Static analysis
+  (2026-12-15): the buggy return exists verbatim in the fork; both call
+  sites are encoder-side only (`j2k.c:3499` PLT reserved bytes,
+  `t2.c:321` allocation with NULL check), so the PR's "crafted file"
+  vector does not apply to the decode path of this codebase — the factors
+  come from encoder API parameters. The fix (3 guarded multiplications,
+  same pattern as backported #1628) applies cleanly.
+  **User instruction: move on to the next PR without a decision
+  (2026-12-15)** — not applied; can be revisited.
 - **upstream PR #1702** (Dec 13) — `opj_t2_read_packet_data`: keep previous
   layers of truncated code-blocks. **User decision: not applied — not a
   security fix** (agreed assessment). It is a partial-decode quality
@@ -112,12 +132,6 @@ dynamically (ASan) before applying (repro details below).
   ~1440/~1479) if it were ever wanted.
 
 ## Upstream fixes NOT yet reviewed (to examine one by one)
-
-Security (core library):
-- **#1695** (Dec 10) — integer overflow in `opj_get_encoding_packet_count`
-  → insufficient allocation (encoder) (diff fetched)
-- **#1690** (Dec 2) — `minimum_num_resolutions` → 0 when numresolutions == reduce
-  (diff fetched)
 
 Security (JPIP tool only, decide if it matters to the fork):
 - **#1697** (Dec 11) — `parse_JPIPstream()`: OOB read on truncated streams
@@ -141,9 +155,9 @@ Non-security (optional assessment):
 
 ## Overlaps to check (upstream PRs duplicating backports already done)
 
-- **#1690** vs the #1640 backport (same `minimum_num_resolutions` bug):
-  #1690 is a newer alternative approach; the backport clamps with `<=`.
-  Compare before applying #1690 (possibly already covered).
+- ~~**#1690** vs the #1640 backport~~ — **resolved (2026-12-15)**: the
+  #1640 backport (`bdc11ff1`) already contains the exact one-line fix;
+  #1690 skipped as a duplicate.
 - **#1667** (Sep 6, AetherAi4) vs the #1651 backport (same ICC YCbCr 8-bit
   fix): different/updated PR; commit `bdc11ff1` cites #1651. Consider
   aligning with the version upstream will prefer.
@@ -177,7 +191,7 @@ Non-security (optional assessment):
 
 ## Next steps
 
-1. Sequential review of #1695, #1690 (+ duplicate check #1667/#1653/#1657).
+1. Duplicate check #1667/#1653/#1657 vs the backports in `bdc11ff1`.
 2. Optional JPIP fix group (if the JPIP tool is built in the fork).
 3. Build + `ctest` before committing/tagging.
 4. Fix commits + `v2.6.1` tag at release time.

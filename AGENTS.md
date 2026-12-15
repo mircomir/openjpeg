@@ -34,8 +34,9 @@ verification results, release steps.
   outside the repository) when the claim is not obvious.
 - Keep backports minimal and faithful to the upstream fix; do not rewrite or
   extend them.
-- When applying a fix, update the current release sections of `NEWS.md`
-  and `CHANGELOG.md` in the existing style:
+- Keep `NEWS.md` and `CHANGELOG.md` up to date for every applied change
+  (fixes, features, build system changes), in the current release
+  sections, using the existing style:
   - "Security fixes" bullet;
   - "Merged pull requests" entry with the upstream PR link
     (`https://github.com/uclouvain/openjpeg/pull/NNNN`) and the author.
