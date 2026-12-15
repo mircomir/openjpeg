@@ -2,6 +2,40 @@
 
 More details in the [CHANGELOG](https://github.com/uclouvain/openjpeg/blob/master/CHANGELOG.md)
 
+## OpenJPEG 2.6.1 (Dec 2026)
+
+No API/ABI break compared to v2.5.4
+
+### Security fixes
+
+* Backport of upstream crash/security fixes not yet included in any upstream release ([fork PR \#3](https://github.com/mircomir/openjpeg/pull/3)):
+  * opj\_tcd: fix out-of-bounds read in opj\_tcd\_get\_decoded\_tile\_size() when the reduce factor equals numresolutions (upstream [\#1640](https://github.com/uclouvain/openjpeg/pull/1640))
+  * t2/tcd: fix out-of-bounds precinct access in opj\_t2\_read\_packet\_header() and NULL tag-tree dereference in opj\_tcd\_init\_tile() (upstream [\#1661](https://github.com/uclouvain/openjpeg/pull/1661))
+  * opj\_tcd: guard against integer overflow of cw\*ch in opj\_tcd\_init\_tile() (upstream [\#1662](https://github.com/uclouvain/openjpeg/pull/1662))
+  * opj\_dwt: skip the transform of a resolution level with zero rows, fixing a heap overflow in the forward 5/3 pass (upstream [\#1674](https://github.com/uclouvain/openjpeg/pull/1674))
+  * opj\_tcd: bound code-block data slack by terminated coding passes (upstream [\#1649](https://github.com/uclouvain/openjpeg/pull/1649))
+  * opj\_color: fix heap buffer overflow in color\_apply\_icc\_profile() with 8-bit YCbCr and ICC profile (upstream [\#1651](https://github.com/uclouvain/openjpeg/pull/1651))
+  * opj\_compress / opj\_decompress: reject oversized -OutFor argument (upstream [\#1664](https://github.com/uclouvain/openjpeg/pull/1664), [\#1665](https://github.com/uclouvain/openjpeg/pull/1665))
+* Fix heap buffer overflow in opj\_j2k\_read\_sod (upstream [\#1621](https://github.com/uclouvain/openjpeg/pull/1621))
+* opj\_pi\_initialise\_encode(): avoid potential integer overflow leading to insufficient memory allocation (upstream [\#1628](https://github.com/uclouvain/openjpeg/pull/1628))
+* MCO marker decoding: do not reset m\_dc\_level\_shift when number of stages is zero (upstream [\#1666](https://github.com/uclouvain/openjpeg/pull/1666))
+
+### New Features
+
+* Add support for EXIF/XMP metadata saved by Photoshop
+* Add image resolution boxes
+* NEON-optimize 5-3 and 9-7 IDWT (upstream [\#1629](https://github.com/uclouvain/openjpeg/pull/1629), [\#1630](https://github.com/uclouvain/openjpeg/pull/1630))
+* Add support for building OpenJPEG on Windows ARM64 (upstream [\#1623](https://github.com/uclouvain/openjpeg/pull/1623))
+
+### Bug fixes
+
+* opj\_j2k: fix invalid tile part index error when decoding tiles with interleaved tile-parts (upstream issue [\#1558](https://github.com/uclouvain/openjpeg/issues/1558), PR [\#1644](https://github.com/uclouvain/openjpeg/pull/1644))
+
+### Build system
+
+* CMake: raise minimum required version from 3.5 to 3.10 (upstream [\#1609](https://github.com/uclouvain/openjpeg/pull/1609))
+* pkgconfig: fix 'deps' generation, handle '-lpthread' (upstream [\#1596](https://github.com/uclouvain/openjpeg/pull/1596))
+
 ## OpenJPEG 2.5.4 (Sept 2025)
 
 No API/ABI break compared to v2.5.3
