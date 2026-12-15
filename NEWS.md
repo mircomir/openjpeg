@@ -4,7 +4,13 @@ More details in the [CHANGELOG](https://github.com/uclouvain/openjpeg/blob/maste
 
 ## OpenJPEG 2.6.1 (Dec 2026)
 
-No API/ABI break compared to v2.5.4
+API-compatible with v2.5.4 (no existing declaration removed or
+changed; the public API is extended by new `opj_image_t` fields).
+
+ABI break compared to v2.5.4: `opj_image_t` was extended with public
+fields for image resolution ('res ' box) and EXIF/XMP/metadata boxes
+('uuid'/'xml ' boxes). Code compiled against v2.5.4 headers must be
+recompiled against the 2.6.1 headers.
 
 ### Security fixes
 
@@ -35,6 +41,8 @@ No API/ABI break compared to v2.5.4
 
 ### Build system
 
+* CMake: bump SOVERSION to 8 for 2.6.1 (ABI break: `opj_image_t`
+  extended with EXIF/XMP and resolution-box fields, see above)
 * CMake: raise minimum required version from 3.5 to 3.10 (upstream [\#1609](https://github.com/uclouvain/openjpeg/pull/1609))
 * pkgconfig: fix 'deps' generation, handle '-lpthread' (upstream [\#1596](https://github.com/uclouvain/openjpeg/pull/1596))
 

@@ -56,12 +56,15 @@ set(PACKAGE_VERSION
 #   2.5.2 |  7
 #   2.5.3 |  7
 #   2.5.4 |  7
-#   2.6.1 |  7
-# above is the recommendation by the OPJ team. If you really need to override this default,
+#   2.6.1 |  8
+# above is the recommendation by the OPJ team, except 2.6.1: the layout of
+# opj_image_t changed (new EXIF/XMP and resolution-box fields), which breaks
+# the ABI compared to 2.5.4, so the SOVERSION is bumped to 8.
+# If you really need to override this default,
 # you can specify your own OPENJPEG_SOVERSION at cmake configuration time:
 # cmake -DOPENJPEG_SOVERSION:STRING=42 /path/to/openjpeg
 if(NOT OPENJPEG_SOVERSION)
-  set(OPENJPEG_SOVERSION 7)
+  set(OPENJPEG_SOVERSION 8)
 endif(NOT OPENJPEG_SOVERSION)
 set(OPENJPEG_LIBRARY_PROPERTIES
   VERSION   "${OPENJPEG_VERSION_MAJOR}.${OPENJPEG_VERSION_MINOR}.${OPENJPEG_VERSION_BUILD}"

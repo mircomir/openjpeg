@@ -21,8 +21,9 @@ and documenting everything in `NEWS.md` / `CHANGELOG.md`.
   #1666, Sep 5, 2026) = upstream master HEAD as of 2026-12-15.
   **Nothing has been merged upstream beyond the fork base**: all new fixes
   are open PRs (72 open as of 2026-12-15).
-- Version: `2.6.1` (`CMakeLists.txt` lines 27–29); SOVERSION stays at `7`.
-  The installed include folder becomes `include/openjpeg-2.6`
+- Version: `2.6.1` (`CMakeLists.txt` lines 27–29); SOVERSION bumped
+  `7` → `8` for 2.6.1 (ABI break, see API/ABI audit below). The
+  installed include folder becomes `include/openjpeg-2.6`
   (`OPENJPEG_INSTALL_SUBDIR`, CMakeLists.txt:112).
 
 ## Version bump — done and COMMITTED
@@ -101,6 +102,17 @@ dynamically (ASan) before applying (repro details below).
 
 ## Fixes evaluated but NOT applied
 
+- **upstream PR #1667** (Sep 6, AetherAi4) — ICC YCbCr: select
+  `TYPE_YCbCr_8`/`TYPE_RGB_8` when `prec <= 8` in
+  `color_apply_icc_profile()`. **Already covered by the fork**: the #1651
+  backport (commit `bdc11ff1`) contains the identical `prec <= 8` type
+  selection at `color.c:574-580` (with an explanatory comment).
+  **User decision: skip (2026-12-15)** — duplicate.
+- **upstream PR #1653** (Jul 7, steps-re) — bound the `-OutFor` argument
+  in `opj_compress.c` before `sprintf`. **Already covered by the fork**:
+  the #1664/#1665 backport (commit `bdc11ff1`) rejects overlong arguments
+  (`opj_compress.c:712-715`) and uses `snprintf` (equivalent protection,
+  different approach). **User decision: skip (2026-12-15)** — duplicate.
 - **upstream PR #1690** (Dec 2, takerusaito4187) — clamp
   `minimum_num_resolutions` to 1 when `numresolutions == m_reduce`
   (`tcd.c` `opj_tcd_init_tile()`; prevents the OOB read in
@@ -133,7 +145,11 @@ dynamically (ASan) before applying (repro details below).
 
 ## Upstream fixes NOT yet reviewed (to examine one by one)
 
-Security (JPIP tool only, decide if it matters to the fork):
+Security (JPIP tool only) — **skipped as a group (user decision,
+2026-12-15)**: `BUILD_JPIP` is OFF by default
+(`CMakeLists.txt:234`) and the JPIP tool is never built in the fork
+(appveyor.yml has no JPIP target), so these fixes affect code that is not
+compiled. Revisit only if the JPIP tool is ever enabled:
 - **#1697** (Dec 11) — `parse_JPIPstream()`: OOB read on truncated streams
 - **#1694** (Dec 8) — stack buffer overflow in `get_fieldparam`/`parse_metareq`
 - **#1692** (Dec 3) — JPIP SIZ component-count validation
@@ -158,12 +174,13 @@ Non-security (optional assessment):
 - ~~**#1690** vs the #1640 backport~~ — **resolved (2026-12-15)**: the
   #1640 backport (`bdc11ff1`) already contains the exact one-line fix;
   #1690 skipped as a duplicate.
-- **#1667** (Sep 6, AetherAi4) vs the #1651 backport (same ICC YCbCr 8-bit
-  fix): different/updated PR; commit `bdc11ff1` cites #1651. Consider
-  aligning with the version upstream will prefer.
-- **#1653** (Jul 7) vs the #1664/#1665 backport (same `-OutFor` fix).
-- **#1657** (Jul 12, nico) — data-loss/assert fix on tiles with empty
-  resolution levels: same area as the #1674 backport.
+- ~~**#1667** vs the #1651 backport~~ — **resolved (2026-12-15)**: the
+  #1651 backport already contains the identical fix; #1667 skipped.
+- ~~**#1653** vs the #1664/#1665 backport~~ — **resolved (2026-12-15)**:
+  the backport already bounds the argument; #1653 skipped.
+- **#1657** (Jul 12, nico) — zero-width resolution levels in the DWT H
+  pass: **not covered** by the #1674 backport (which fixed zero rows).
+  In review — patch shown to the user, decision pending (2026-12-15).
 
 ## Working process (agreed with the user)
 
@@ -189,9 +206,40 @@ Non-security (optional assessment):
     release is tracked in this handoff, not in AGENTS.md); user-language
     note removed (public repo)
 
+## API/ABI audit against v2.5.4 (2026-12-15)
+
+User asked to check whether 2.6.1 breaks the API/ABI vs the official
+v2.5.4 (note: the whole official v2.5.4 → upstream master range does
+NOT touch `openjpeg.h` — verified empty diff — so the entire delta
+comes from the fork's own commits). Findings:
+- Only installed public header: `openjpeg.h`
+  (`src/lib/openjp2/CMakeLists.txt:117`); `jp2.h` and the rest are
+  private.
+- `git diff v2.5.4 HEAD -- openjpeg.h`: a single hunk, +18 lines, all
+  new public fields appended to `opj_image_t`: `res_x`, `res_y`
+  (resolution boxes, `83dd3232`) and `xmp_buf/xmp_len`,
+  `exif_buf/exif_len`, `metadata_boxes/metadata_boxes_size` (EXIF/XMP
+  'uuid'/'xml ' boxes, `fddf0be6`).
+- API: additive only — nothing removed or changed, no new public
+  functions (the `jp2.h` additions are private, not installed) →
+  source-compatible.
+- ABI: **broken** — `opj_image_t` layout/size changed (about +56 bytes
+  on 64-bit); binaries built against v2.5.4 headers are not guaranteed
+  to work against the 2.6.1 library.
+- `NEWS.md` line "No API/ABI break compared to v2.5.4" was wrong →
+  replaced with an accurate API/ABI statement.
+- SOVERSION: **bumped 7 → 8 (user decision, 2026-12-15)** —
+  `CMakeLists.txt` updated (history table comment + default value).
+  NEWS/CMake/handoff changes to be committed together.
+
 ## Next steps
 
-1. Duplicate check #1667/#1653/#1657 vs the backports in `bdc11ff1`.
-2. Optional JPIP fix group (if the JPIP tool is built in the fork).
+1. #1657: dynamic verification in progress — `repro_1657` (119x53,
+   5 levels, tile 117x53) currently dies in `opj_j2k_setup_encoder`
+   (`j2k.c:8062`, divide-by-zero, `cp->th == 0`) before reaching the
+   DWT; figure out why, then complete the unpatched/patched comparison.
+   Decision pending.
+2. Commit the `NEWS.md` API/ABI fix + SOVERSION bump + handoff
+   updates.
 3. Build + `ctest` before committing/tagging.
 4. Fix commits + `v2.6.1` tag at release time.
