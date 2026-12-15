@@ -167,6 +167,36 @@ dynamically (ASan) before applying (repro details below).
   **User decision: skip, mark for future re-verification
   (2026-12-15)** — revisit if upstream merges #1624 or Debian ships a
   fix.
+- **upstream PR #1131** (robbiejones96, Aug 2018) — buffer overflow
+  in the `-OutFor` argument handling in 4 CLI tools (jp2 + jpwl
+  compress/decompress, unguarded `sprintf(outformat[50], ".%s", ...)`).
+  **Decision: skip (2026-12-15)** — already covered / N/A: the two
+  jp2 tools are fixed in the fork by the #1664/#1665 backports (the
+  guard rejects overlong arguments with an error, better than #1131's
+  sentinel value); the two jpwl files no longer exist (JPWL removed
+  from the codebase, commit `85a87cd5`).
+- **upstream PR #1442** (pauldreik, Aug 2022) — "demonstrate
+  undefined behaviour in opj_decompress". **Decision: skip
+  (2026-12-15)** — not a fix: it only adds asserts and comments to
+  document UB found by fuzzing (color.c prec shift, ht_dec.c NULL
+  memcpy, tcd.c pointer arithmetic), plus AFL fuzzing build scripts
+  and a binary crash corpus. Nothing to backport as a security fix.
+- **upstream PR #1219** (jarrelscy, Nov 2019) — j2k.c/t2.c changes to
+  decode truncated JP2 files (turns the "tile part length
+  inconsistent" / "segment too long" hard errors into tolerant
+  clamping to the remaining bytes). **Decision: skip (2026-12-15)** —
+  robustness/feature, not security (same territory as #1702, already
+  rejected as not a security fix); patch quality is low (commented-out
+  error paths, 7 years old, never merged upstream).
+- **upstream PR #1171** (szukw000, Nov 2018) — gcc-8.2.0 warnings:
+  possible buffer overflow in the CLI tools' `get_next_file()` path
+  building. **Decision: skip (2026-12-15)** — already covered: the
+  fork's `get_next_file()` in all three tools already checks
+  `strlen(dirpath) + 1 + strlen(filename) + 1 > sizeof(infilename)`
+  before building the path (`opj_compress.c:573`,
+  `opj_decompress.c:491`, `opj_dump.c:238`). The rest of the PR is
+  warning cleanup, including questionable `strncpy→memcpy`
+  changes.
 
 ## Upstream fixes NOT yet reviewed (to examine one by one)
 
@@ -174,15 +204,9 @@ Full rescan of ALL open upstream PRs (73 as of 2026-12-15) — the
 previous list below only covered the core security ones. New
 candidates found by the rescan:
 
-Core library (security-relevant, to evaluate):
-- **#1131** (robbiejones96) — buffer overflows in jp2/jpwl
-  compress/decompress (old PR; verify against the fork first)
-- **#1442** (pauldreik) — demonstrates undefined behaviour in
-  `opj_decompress` (verify relevance)
-- **#1219** (jarrelscy) — j2k.c/t2.c changes to decode truncated JP2
-  (robustness; check overlap with the backported fixes)
-- **#1171** (szukw000) — gcc-8.2.0 warnings: possible buffer overflow
-  (old PR; verify against the fork first)
+Core library (security-relevant): **queue exhausted (2026-12-15)** —
+all candidates evaluated; the four below were skipped (see "Fixes
+evaluated but NOT applied").
 
 Test infrastructure (not fixes — skip unless requested):
 - #1645 (opj_compress_fuzzer), #1639 (fuzz_jp2_metadata), #1615
@@ -273,6 +297,14 @@ Non-security (optional assessment):
   upstream 2-line DWT fix; NEWS/CHANGELOG; handoff: #1657 verified +
   applied)
 - Working tree: clean (no uncommitted changes).
+- Release branch (2026-12-15, user): the fork's primary branch is
+  `RB-2.6` (created on GitHub at the upstream sync point
+  `8314119b`; upstream master has not advanced since the sync).
+  `2_6_1` (19 commits ahead) will be merged into `RB-2.6` by the
+  user; the old `patched_master` branch will be deleted. Tag
+  `2.6.0` already exists on the fork, pointing at `bdc11ff1` (the
+  PR #3 backport commit). `v2.6.1` will be tagged on `RB-2.6`
+  after the merge.
 
 ## API/ABI audit against v2.5.4 (2026-12-15)
 
