@@ -1,6 +1,6 @@
 # OpenJPEG NEWS
 
-More details in the [CHANGELOG](https://github.com/uclouvain/openjpeg/blob/master/CHANGELOG.md)
+More details in the [CHANGELOG](CHANGELOG.md)
 
 ## OpenJPEG 2.6.1 (Dec 2026)
 
