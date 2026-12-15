@@ -151,9 +151,21 @@ candidates found by the rescan:
 
 Core library (security-relevant, to evaluate):
 - **#1624** (jeffspahr) — reject zero-progress packet headers
-  (CVE-2023-39327); check whether the fork is affected
+  (CVE-2023-39327). Static analysis (2026-12-15): the vulnerable loop
+  exists verbatim in the fork (`t2.c:458`, `opj_t2_decode_packets`);
+  when the packet-header source is exhausted,
+  `opj_t2_read_packet_header()` takes the `!l_present` path and
+  returns `OPJ_TRUE` with 0 bytes consumed (`t2.c:1198-1200`), so the
+  PI loop iterates the full (craftable, large) packet count without
+  progress → DoS "large loop" (CWE-835). The PR is the root-cause fix
+  (a `headers_exhausted` flag breaks the loop + `resno_decoded`
+  finalization for MCT consistency) and includes a self-contained unit
+  test (embedded minimal codestream, no external fixtures required).
+  All PR contexts match the fork exactly. A repro using the PR's
+  embedded codestream is prepared in the temp verification tree.
 - **#1616** (xcawolfe-amzn) — CVE-2023-39327: stop excessive loop
-  errors (alternative approach to #1624)
+  errors (alternative approach to #1624: a hard 100k-iteration cap per
+  POC loop). Simpler but brute-force; no test. Prefer #1624.
 - **#1131** (robbiejones96) — buffer overflows in jp2/jpwl
   compress/decompress (old PR; verify against the fork first)
 - **#1442** (pauldreik) — demonstrates undefined behaviour in
@@ -208,7 +220,16 @@ Non-security (optional assessment):
   the backport already bounds the argument; #1653 skipped.
 - **#1657** (Jul 12, nico) — zero-width resolution levels in the DWT H
   pass: **not covered** by the #1674 backport (which fixed zero rows).
-  In review — patch shown to the user, decision pending (2026-12-15).
+  Dynamically verified (2026-12-15, ASan + Debug): 119x53 image, 5
+  resolution levels, tile 117x53 (rightmost tile 2 px wide → 3
+  zero-width levels). Unpatched: lossless encode corrupts the output
+  (decode differs on 56 pixels, first at (117,0) — the PR reports
+  corrupted cols 117-118); lossy (9/7) encode aborts on
+  `assert(dn + sn > 1)` (`dwt.c:1269`). Patched (exact upstream 2-line
+  fix): both paths clean, lossless decode matches the original.
+  **Applied (2026-12-15, user decision: apply without regression
+  test)** — upstream provides no test; the dynamic verification above
+  is the regression record.
 
 ## Working process (agreed with the user)
 
@@ -262,14 +283,11 @@ comes from the fork's own commits). Findings:
 
 ## Next steps
 
-1. #1657: dynamic verification in progress — repro fixed (in 2.5.x the
-   caller must set `image->x0/x1/y0/y1` after `opj_image_create`, and
-   `opj_read_header` takes the stream first). Unpatched run: lossless
-   encode returns TRUE but the JP2 contains only header boxes (no
-   `jp2c`); lossy encode NULL-derefs in `opj_j2k_get_tile_data`
-   (`j2k.c:12937`). Investigate both before the unpatched/patched
-   comparison. Decision pending.
+1. #1657 applied (exact upstream 2-line DWT fix, no test — upstream
+   has none; dynamically verified before and after).
 2. Evaluate the new security-relevant candidates from the full PR
-   rescan (#1624/#1616 first — CVE-2023-39327), one at a time.
-3. Build + `ctest` before committing/tagging.
-4. Fix commits + `v2.6.1` tag at release time.
+   rescan (#1624/#1616 first — CVE-2023-39327; #1624 static analysis
+   done and logged above, repro prepared in the temp tree), one at a
+   time.
+3. Build + `ctest` before tagging.
+4. `v2.6.1` tag at release time.

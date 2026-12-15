@@ -27,6 +27,7 @@ recompiled against the 2.6.1 headers.
 * MCO marker decoding: do not reset m\_dc\_level\_shift when number of stages is zero (upstream [\#1666](https://github.com/uclouvain/openjpeg/pull/1666))
 * tcd: avoid division by zero in opj\_tcd\_get\_decoded\_tile\_size() when a subsampled component has zero width (upstream [\#1699](https://github.com/uclouvain/openjpeg/pull/1699), with unit test)
 * opj\_j2k: fix out-of-bounds read in opj\_j2k\_get\_tile\_data() when the image origin is not a multiple of the component subsampling (upstream [\#1693](https://github.com/uclouvain/openjpeg/pull/1693))
+* opj\_dwt: fix data loss / assert in the forward DWT horizontal pass when a resolution level has zero width (upstream [\#1657](https://github.com/uclouvain/openjpeg/pull/1657))
 
 ### New Features
 
