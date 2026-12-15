@@ -20,6 +20,9 @@ pending queue, and the decision log.
   references to the machine the work is done on, and no
   machine-specific toolchain versions or configuration details (the
   repository is public).
+- Links between Markdown files must be relative (e.g.
+  `[NEWS](NEWS.md)`), never absolute GitHub URLs pinned to a branch:
+  the repository is browsed on multiple branches and release tags.
 
 ## Handoff
 

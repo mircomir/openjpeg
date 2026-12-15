@@ -242,6 +242,12 @@ Non-security (optional assessment):
    to the upstream PR with the author).
 4. Keep this handoff updated.
 5. Commit on branch `2_6_1` (the user decides when).
+6. Links between Markdown files must be **relative** (e.g.
+   `[NEWS](NEWS.md)`), never absolute GitHub URLs pinned to a branch —
+   the repo is browsed on several branches and release tags, so a
+   branch-pinned link would point at the wrong revision. Applied to
+   `README.md`, `NEWS.md`, `AUTHORS.md`, `CHANGELOG.md` (2026-12-15);
+   rule recorded in `AGENTS.md`.
 
 ## Git status (as of 2026-12-15)
 
