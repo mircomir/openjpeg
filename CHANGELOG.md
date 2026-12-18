@@ -13,6 +13,7 @@
 - opj\_j2k: fix out-of-bounds read in opj\_j2k\_get\_tile\_data() when the image origin is not a multiple of the component subsampling [\#1693](https://github.com/uclouvain/openjpeg/pull/1693) ([takerusaito4187](https://github.com/takerusaito4187))
 - tcd: avoid division by zero in opj\_tcd\_get\_decoded\_tile\_size() when a subsampled component has zero width (with unit test) [\#1699](https://github.com/uclouvain/openjpeg/pull/1699) ([provos](https://github.com/provos))
 - opj\_decompress: size PGX component output filenames correctly, fixing a stack/heap buffer overflow with 10+ components and a long output path [\#1682](https://github.com/uclouvain/openjpeg/pull/1682) ([cla7aye15I4nd](https://github.com/cla7aye15I4nd))
+- opj\_t2: keep earlier layers of truncated code-blocks during partial (non-strict) decode instead of discarding them [\#1702](https://github.com/uclouvain/openjpeg/pull/1702) ([TommyTheTerrible](https://github.com/TommyTheTerrible))
 - MCO marker decoding: do not reset m\_dc\_level\_shift when number of stages is zero [\#1666](https://github.com/uclouvain/openjpeg/pull/1666) ([rouault](https://github.com/rouault))
 - opj\_j2k: fix invalid tile part index error when decoding tiles with interleaved tile-parts [\#1644](https://github.com/uclouvain/openjpeg/pull/1644) ([mbklein](https://github.com/mbklein))
 - NEON-optimize 5-3 and 9-7 IDWT [\#1629](https://github.com/uclouvain/openjpeg/pull/1629), [\#1630](https://github.com/uclouvain/openjpeg/pull/1630) ([nico](https://github.com/nico))

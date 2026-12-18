@@ -51,6 +51,37 @@ tile-part interleaved (#1644), warning fixes, CMake ≥ 3.10, pkgconfig fix.
 
 ## Fixes APPLIED in this session — COMMITTED
 
+### upstream PR #1702 — keep earlier layers of truncated code-blocks (`opj_t2_read_packet_data`)
+Non-security fix (partial-decode quality), applied 2026-12-18 on
+`more_fixes`. **User decision: apply without test** (upstream includes
+none; dynamic verification below is the regression record). Changelog
+updated ("Bug fixes" section — it is not a security fix).
+- Behavior: in non-strict mode (`-allow-partial`), cblocks whose
+  current-layer data is cut off by the end of the codestream now keep
+  the data of their earlier complete layers instead of being marked
+  `corrupted + numchunks = 0` (→ decoded blank). 2 hunks in
+  `t2.c`: the `partial_buffer || corrupted` check is split (corrupted
+  cblocks are still discarded; partial-buffer cblocks just skip the
+  layer), and the truncation handler no longer wipes the cblk — with a
+  `--numsegs` rollback when the segment opened for the current layer
+  holds no passes yet, so `real_num_segs`/`real_num_passes` stay
+  consistent with the recorded chunks.
+- Review: static analysis confirmed the rollback cannot underflow
+  (a `numpasses == 0` segment only exists right after being opened,
+  hence `numsegs >= 1`), the `continue` path leaves `real_num_segs`
+  valid (set by the previous packet's call), strict-mode path is
+  untouched, and complete codestreams are unaffected.
+- Verification (2026-12-18, out-of-repo temp tree): ASan+UBSan Debug
+  builds, baseline (branch) vs patched (branch + #1702), corpus of
+  274 truncated J2Ks (11-comp 1-layer + 3-comp 3-layer bases, cuts
+  every 4 bytes + fine tail sweep), decoded with `-allow-partial`:
+  **0 sanitizer findings in both builds**. Full inputs: outputs
+  bit-identical between builds. Path exercised: on a 62%-truncated
+  3-layer J2K the outputs differ in all 4096 pixels exactly as
+  documented — baseline decodes the wiped cblocks to the flat DC
+  field (0x80), patched build keeps the earlier layers' data
+  (original ramp pattern recovered).
+
 ### upstream PR #1682 — stack/heap buffer overflow in `imagetopgx()` (`opj_decompress`)
 Commit `390f7e50` (on `more_fixes`, 2026-12-18). **User decision:
 apply the exact upstream fix** (after local reproduction, see
@@ -179,15 +210,6 @@ dynamically (ASan) before applying (repro details below).
   same pattern as backported #1628) applies cleanly.
   **User instruction: move on to the next PR without a decision
   (2026-12-15)** — not applied; can be revisited.
-- **upstream PR #1702** (Dec 13) — `opj_t2_read_packet_data`: keep previous
-  layers of truncated code-blocks. **User decision: not applied — not a
-  security fix** (agreed assessment). It is a partial-decode quality
-  improvement: in non-strict mode, cblocks with a truncated segment were
-  marked `corrupted + numchunks=0` → decoded to zero; with the fix they
-  keep the data of complete layers. No OOB read/write or UB; only changes
-  output on truncated codestreams, and upstream includes no test. Diff
-  already analyzed, applies cleanly to the fork (2 hunks, `t2.c`
-  ~1440/~1479) if it were ever wanted.
 - **upstream PR #1624 / #1616** (CVE-2023-39327) — reject
   zero-progress packet headers in `opj_t2_decode_packets()`. Analysis
   + verification (2026-12-15): **DoS only** (CWE-835, no memory
@@ -379,6 +401,8 @@ comes from the fork's own commits). Findings:
    has none; dynamically verified before and after).
 2. Security queue from the full PR rescan: **exhausted** —
    #1682 applied (2026-12-18, after local reproduction);
+   #1702 applied as a non-security quality fix (2026-12-18, after
+   sanitizer verification on a truncated-codestream corpus);
    #1624/#1616 (CVE-2023-39327) skipped, to re-verify in the future;
    #1131/#1442/#1219/#1171 skipped (see "Fixes evaluated but NOT
    applied").

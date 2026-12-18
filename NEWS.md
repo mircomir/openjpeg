@@ -40,6 +40,7 @@ recompiled against the 2.6.1 headers.
 ### Bug fixes
 
 * opj\_j2k: fix invalid tile part index error when decoding tiles with interleaved tile-parts (upstream issue [\#1558](https://github.com/uclouvain/openjpeg/issues/1558), PR [\#1644](https://github.com/uclouvain/openjpeg/pull/1644))
+* opj\_t2: during partial (non-strict) decode, keep the data of earlier layers of code-blocks truncated by the end of the codestream instead of discarding them (upstream [\#1702](https://github.com/uclouvain/openjpeg/pull/1702))
 
 ### Build system
 
