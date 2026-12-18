@@ -53,9 +53,9 @@ tile-part interleaved (#1644), warning fixes, CMake ≥ 3.10, pkgconfig fix.
 
 ### upstream PR #1703 — reference grid of `pgxtoimage()` with offset/subsampling (`opj_compress`)
 Non-security fix (CLI tool correctness), applied 2026-12-18 on
-`more_fixes` **with the upstream unit test**. Commit hash recorded
-below in the second commit. **User decision: apply (with the PR's
-test)** after the security verification below. Changelog updated
+`more_fixes` **with the upstream unit test**. Commit `bcc8f2ba`.
+**User decision: apply (with the PR's test)** after the security
+verification below. Changelog updated
 ("Bug fixes" section — it is not a security fix).
 - Bug: `pgxtoimage()` (`src/bin/jp2/convert.c`) did not honour `-d`
   (image offset) / `-s` (subsampling) like the other input formats:
@@ -419,9 +419,8 @@ Non-security (optional assessment):
   `more_fixes`. All applied security fixes verified present on
   `more_fixes`; on top of it: `390f7e50` (fix #1682 +
   NEWS/CHANGELOG/handoff), `b29355a8` (fix #1702 +
-  NEWS/CHANGELOG/handoff), and the #1703 commit (fix + upstream test
-  + NEWS/CHANGELOG/handoff; hash recorded in the follow-up doc
-  commit).
+  NEWS/CHANGELOG/handoff), and `bcc8f2ba` (fix #1703 + upstream test
+  + NEWS/CHANGELOG/handoff).
 - Working tree: clean.
 - Remaining release steps (user): tag `v2.6.1` on the release line;
   tag `2.6.0` already exists on the fork, pointing at `bdc11ff1`
