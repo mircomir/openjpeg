@@ -269,17 +269,26 @@ dynamically (ASan) before applying (repro details below).
 
 ## Upstream fixes NOT yet reviewed (to examine one by one)
 
-Full rescan of ALL open upstream PRs (73 as of 2026-12-15) — the
-previous list below only covered the core security ones. New
-candidates found by the rescan:
+Full rescan of ALL open upstream PRs: **75 (2026-12-18)**; previous
+rescan: 73 (2026-12-15). Upstream master is still at `8314119b`
+(0 new commits since the sync point) — nothing new merged upstream.
 
-Core library (security-relevant): **queue exhausted (2026-12-15)** —
-all candidates evaluated; the four below were skipped (see "Fixes
-evaluated but NOT applied").
+New since 2026-12-15: #1706, #1707 (Dec 17, OSS-Fuzz fuzzer targets —
+verified to touch `tests/fuzzers/` only: same category as
+#1645/#1639/#1615, skipped unless requested).
+
+Core library (security-relevant): **queue exhausted** — all candidates
+evaluated: #1699/#1693/#1657/#1682/#1702 applied (see "Fixes APPLIED
+in this session"); #1667/#1653/#1690 skipped as duplicates;
+#1624/#1616 (CVE-2023-39327) skipped, marked for future re-
+verification; #1695 deferred without a decision (encoder-side only);
+#1131/#1442/#1219/#1171 skipped (see "Fixes evaluated but NOT
+applied").
 
 Test infrastructure (not fixes — skip unless requested):
 - #1645 (opj_compress_fuzzer), #1639 (fuzz_jp2_metadata), #1615
-  (fuzzer suite for OSS-Fuzz coverage)
+  (fuzzer suite for OSS-Fuzz coverage), #1706 + #1707 (new OSS-Fuzz
+  fuzzer targets: compression process, tile decoding — Dec 17)
 
 Remaining open PRs (non-security: build/CI/features, or old/peripheral
 — skipped unless requested): #1646, #1554, #1584, #1523, #1458,
