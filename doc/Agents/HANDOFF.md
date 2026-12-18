@@ -8,10 +8,10 @@
 
 ## Objective
 
-Prepare the **OpenJPEG 2.6.1** release (NOT released yet) on branch
-`more_fixes`, starting from v2.5.4 + the commits already present in the fork,
-adding the open upstream security fixes (one at a time, per user decision)
-and documenting everything in `NEWS.md` / `CHANGELOG.md`.
+Prepare the **OpenJPEG 2.6.2** release on branch `more_fixes`,
+starting from the released 2.6.1 line (tag `2.6.1` at `25ed05a1`),
+adding the open upstream security fixes (one at a time, per user
+decision) and documenting everything in `NEWS.md` / `CHANGELOG.md`.
 
 ## Repository references
 
@@ -21,9 +21,14 @@ and documenting everything in `NEWS.md` / `CHANGELOG.md`.
   #1666, Sep 5, 2026) = upstream master HEAD as of 2026-12-15.
   **Nothing has been merged upstream beyond the fork base**: all new fixes
   are open PRs (72 open as of 2026-12-15).
-- Version: `2.6.1` (`CMakeLists.txt` lines 27–29); SOVERSION bumped
-  `7` → `8` for 2.6.1 (ABI break, see API/ABI audit below). The
-  installed include folder becomes `include/openjpeg-2.6`
+- **Fork release tags:** `2.6.0` → `bdc11ff1`, `2.6.1` → `25ed05a1`
+  (lightweight tags, **no** `v` prefix — fork convention since 2.6.0).
+  The 2.6.1 tag does NOT include #1682/#1702/#1703 (committed later):
+  those are 2.6.2 content.
+- Version: `2.6.2` (`CMakeLists.txt` lines 27–29); SOVERSION stays
+  `8` (no public header / ABI change in 2.6.2; it was bumped
+  `7` → `8` for 2.6.1, see API/ABI audit below). The installed
+  include folder is `include/openjpeg-2.6`
   (`OPENJPEG_INSTALL_SUBDIR`, CMakeLists.txt:112).
 
 ## Version bump — done and COMMITTED
@@ -34,6 +39,16 @@ Commit `4a6575c8` "Prepare for OpenJPEG v2.6.1 release":
 - `NEWS.md`: `## OpenJPEG 2.6.1 (Dec 2026)` section
 - `CHANGELOG.md`: `## [v2.6.1] (2026-12-15)` entry (link to the fork,
   "Merged pull requests" style)
+
+2.6.2 bump (2026-12-18, commit hash recorded in "Git status"):
+- `CMakeLists.txt`: version 2.6.2 + `# 2.6.2 | 8` line in the SOVERSION
+  table (SOVERSION unchanged: no public header / ABI change)
+- `appveyor.yml`: `version: 2.6.2.{build}`
+- `NEWS.md`: new `## OpenJPEG 2.6.2 (Dec 2026)` section; the #1682 /
+  #1702 / #1703 entries moved out of the 2.6.1 section (they are not
+  in the `2.6.1` tag, so the 2.6.1 section now matches the tag)
+- `CHANGELOG.md`: new `## [v2.6.2] (2026-12-18)` entry; same entries
+  moved out of the v2.6.1 section
 
 ## Security fixes included in 2.6.1 — COMMITTED (already in the fork pre-2.6.1)
 
@@ -50,6 +65,10 @@ Other post-2.5.4 commits in the fork (not security): EXIF/XMP Photoshop
 tile-part interleaved (#1644), warning fixes, CMake ≥ 3.10, pkgconfig fix.
 
 ## Fixes APPLIED in this session — COMMITTED
+
+All three fixes below (#1703, #1702, #1682) were committed after the
+`2.6.1` tag (`25ed05a1`) and are part of the **2.6.2** release line;
+their NEWS/CHANGELOG entries live in the 2.6.2 sections.
 
 ### upstream PR #1703 — reference grid of `pgxtoimage()` with offset/subsampling (`opj_compress`)
 Non-security fix (CLI tool correctness), applied 2026-12-18 on
@@ -396,11 +415,11 @@ Non-security (optional assessment):
    to the fork).
 2. The user decides for each fix whether to apply it; **apply nothing
    without an explicit decision**.
-3. For each applied fix: update the 2.6.1 entries in `NEWS.md` and
+3. For each applied fix: update the current release entries in `NEWS.md` and
    `CHANGELOG.md` (styles: "Security fixes" / "Merged pull requests", link
    to the upstream PR with the author).
 4. Keep this handoff updated.
-5. Commit on branch `2_6_1` (the user decides when).
+5. Commit on the current release branch (`more_fixes`; the user decides when).
 6. Links between Markdown files must be **relative** (e.g.
    `[NEWS](NEWS.md)`), never absolute GitHub URLs pinned to a branch —
    the repo is browsed on several branches and release tags, so a
@@ -410,21 +429,17 @@ Non-security (optional assessment):
 
 ## Git status (as of 2026-12-18)
 
-- Branch: `more_fixes`, HEAD `25ed05a1` "OpenJPEG 2.6.1 release
-  line (#4)" — the whole `2_6_1` work (release prep `4a6575c8`,
-  fixes #1699 `16215fc3`, #1693 `ad3b9cd7`, #1657 `57136891`,
-  doc/SOVERSION/AGENTS commits) merged into the release line by the
-  user as fork PR #4 (single commit on top of the upstream sync point
-  `8314119b`); branch history per reflog: `2_6_1` → `RB-2.6` →
-  `more_fixes`. All applied security fixes verified present on
-  `more_fixes`; on top of it: `390f7e50` (fix #1682 +
+- Branch: `more_fixes` — the released 2.6.1 line (`25ed05a1`
+  "OpenJPEG 2.6.1 release line (#4)", tagged `2.6.1`, no `v` prefix)
+  plus, on top of it, the 2.6.2 content: `390f7e50` (fix #1682 +
   NEWS/CHANGELOG/handoff), `b29355a8` (fix #1702 +
-  NEWS/CHANGELOG/handoff), and `bcc8f2ba` (fix #1703 + upstream test
-  + NEWS/CHANGELOG/handoff).
+  NEWS/CHANGELOG/handoff), `bcc8f2ba` (fix #1703 + upstream test +
+  NEWS/CHANGELOG/handoff), doc commits, and the 2.6.2 version bump
+  (commit hash recorded below).
 - Working tree: clean.
-- Remaining release steps (user): tag `v2.6.1` on the release line;
-  tag `2.6.0` already exists on the fork, pointing at `bdc11ff1`
-  (the PR #3 backport commit).
+- Remaining release steps (user): tag `2.6.2` on the release line
+  (no `v` prefix, per fork convention; `2.6.1` is already tagged at
+  `25ed05a1`, `2.6.0` at `bdc11ff1`).
 
 ## API/ABI audit against v2.5.4 (2026-12-15)
 
@@ -462,7 +477,8 @@ comes from the fork's own commits). Findings:
    sanitizer verification on a truncated-codestream corpus);
    #1703 applied as a non-security CLI-tool fix with the upstream
    test (2026-12-18, after ASan/UBSan verification, no security
-   issues introduced);
+   issues introduced) — all three are 2.6.2 content (committed
+   after the `2.6.1` tag);
    #1624/#1616 (CVE-2023-39327) skipped, to re-verify in the future;
    #1131/#1442/#1219/#1171 skipped (see "Fixes evaluated but NOT
    applied").
@@ -476,5 +492,6 @@ comes from the fork's own commits). Findings:
    Data-dependent tests (`ETS-*`/`NR-*`/`testjp2`, ~1300) were NOT run:
    they need an `openjpeg-data` clone at `../data` (or
    `OPJ_DATA_ROOT`) — optional, not done.
-4. Remaining release steps (user): tag `v2.6.1` on the release line
-   (branch `more_fixes`).
+4. Remaining release steps (user): tag `2.6.2` on the release line
+   (branch `more_fixes`, no `v` prefix). `2.6.1` is already tagged
+   (at `25ed05a1`).

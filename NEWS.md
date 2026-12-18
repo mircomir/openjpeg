@@ -2,6 +2,19 @@
 
 More details in the [CHANGELOG](CHANGELOG.md)
 
+## OpenJPEG 2.6.2 (Dec 2026)
+
+API- and ABI-compatible with v2.6.1 (no public header changes).
+
+### Security fixes
+
+* opj\_decompress: size PGX component output filenames correctly, fixing a stack/heap buffer overflow with 10+ components and a long output path (upstream [\#1682](https://github.com/uclouvain/openjpeg/pull/1682))
+
+### Bug fixes
+
+* opj\_t2: during partial (non-strict) decode, keep the data of earlier layers of code-blocks truncated by the end of the codestream instead of discarding them (upstream [\#1702](https://github.com/uclouvain/openjpeg/pull/1702))
+* pgxtoimage() (opj\_compress): honour the image offset (-d) and subsampling (-s) in the reference grid for PGX input, like the other input formats (upstream [\#1703](https://github.com/uclouvain/openjpeg/pull/1703), with unit test)
+
 ## OpenJPEG 2.6.1 (Dec 2026)
 
 API-compatible with v2.5.4 (no existing declaration removed or
@@ -14,21 +27,19 @@ recompiled against the 2.6.1 headers.
 
 ### Security fixes
 
-* Backport of upstream crash/security fixes not yet included in any upstream release ([fork PR \#3](https://github.com/mircomir/openjpeg/pull/3)):
-  * opj\_tcd: fix out-of-bounds read in opj\_tcd\_get\_decoded\_tile\_size() when the reduce factor equals numresolutions (upstream [\#1640](https://github.com/uclouvain/openjpeg/pull/1640))
-  * t2/tcd: fix out-of-bounds precinct access in opj\_t2\_read\_packet\_header() and NULL tag-tree dereference in opj\_tcd\_init\_tile() (upstream [\#1661](https://github.com/uclouvain/openjpeg/pull/1661))
-  * opj\_tcd: guard against integer overflow of cw\*ch in opj\_tcd\_init\_tile() (upstream [\#1662](https://github.com/uclouvain/openjpeg/pull/1662))
-  * opj\_dwt: skip the transform of a resolution level with zero rows, fixing a heap overflow in the forward 5/3 pass (upstream [\#1674](https://github.com/uclouvain/openjpeg/pull/1674))
-  * opj\_tcd: bound code-block data slack by terminated coding passes (upstream [\#1649](https://github.com/uclouvain/openjpeg/pull/1649))
-  * opj\_color: fix heap buffer overflow in color\_apply\_icc\_profile() with 8-bit YCbCr and ICC profile (upstream [\#1651](https://github.com/uclouvain/openjpeg/pull/1651))
-  * opj\_compress / opj\_decompress: reject oversized -OutFor argument (upstream [\#1664](https://github.com/uclouvain/openjpeg/pull/1664), [\#1665](https://github.com/uclouvain/openjpeg/pull/1665))
+* opj\_tcd: fix out-of-bounds read in opj\_tcd\_get\_decoded\_tile\_size() when the reduce factor equals numresolutions (upstream [\#1640](https://github.com/uclouvain/openjpeg/pull/1640))
+* t2/tcd: fix out-of-bounds precinct access in opj\_t2\_read\_packet\_header() and NULL tag-tree dereference in opj\_tcd\_init\_tile() (upstream [\#1661](https://github.com/uclouvain/openjpeg/pull/1661))
+* opj\_tcd: guard against integer overflow of cw\*ch in opj\_tcd\_init\_tile() (upstream [\#1662](https://github.com/uclouvain/openjpeg/pull/1662))
+* opj\_dwt: skip the transform of a resolution level with zero rows, fixing a heap overflow in the forward 5/3 pass (upstream [\#1674](https://github.com/uclouvain/openjpeg/pull/1674))
+* opj\_tcd: bound code-block data slack by terminated coding passes (upstream [\#1649](https://github.com/uclouvain/openjpeg/pull/1649))
+* opj\_color: fix heap buffer overflow in color\_apply\_icc\_profile() with 8-bit YCbCr and ICC profile (upstream [\#1651](https://github.com/uclouvain/openjpeg/pull/1651))
+* opj\_compress / opj\_decompress: reject oversized -OutFor argument (upstream [\#1664](https://github.com/uclouvain/openjpeg/pull/1664), [\#1665](https://github.com/uclouvain/openjpeg/pull/1665))
 * Fix heap buffer overflow in opj\_j2k\_read\_sod (upstream [\#1621](https://github.com/uclouvain/openjpeg/pull/1621))
 * opj\_pi\_initialise\_encode(): avoid potential integer overflow leading to insufficient memory allocation (upstream [\#1628](https://github.com/uclouvain/openjpeg/pull/1628))
 * MCO marker decoding: do not reset m\_dc\_level\_shift when number of stages is zero (upstream [\#1666](https://github.com/uclouvain/openjpeg/pull/1666))
 * tcd: avoid division by zero in opj\_tcd\_get\_decoded\_tile\_size() when a subsampled component has zero width (upstream [\#1699](https://github.com/uclouvain/openjpeg/pull/1699), with unit test)
 * opj\_j2k: fix out-of-bounds read in opj\_j2k\_get\_tile\_data() when the image origin is not a multiple of the component subsampling (upstream [\#1693](https://github.com/uclouvain/openjpeg/pull/1693))
 * opj\_dwt: fix data loss / assert in the forward DWT horizontal pass when a resolution level has zero width (upstream [\#1657](https://github.com/uclouvain/openjpeg/pull/1657))
-* opj\_decompress: size PGX component output filenames correctly, fixing a stack/heap buffer overflow with 10+ components and a long output path (upstream [\#1682](https://github.com/uclouvain/openjpeg/pull/1682))
 
 ### New Features
 
@@ -40,7 +51,6 @@ recompiled against the 2.6.1 headers.
 ### Bug fixes
 
 * opj\_j2k: fix invalid tile part index error when decoding tiles with interleaved tile-parts (upstream issue [\#1558](https://github.com/uclouvain/openjpeg/issues/1558), PR [\#1644](https://github.com/uclouvain/openjpeg/pull/1644))
-* opj\_t2: during partial (non-strict) decode, keep the data of earlier layers of code-blocks truncated by the end of the codestream instead of discarding them (upstream [\#1702](https://github.com/uclouvain/openjpeg/pull/1702))
 * pgxtoimage() (opj\_compress): honour the image offset (-d) and subsampling (-s) in the reference grid for PGX input, like the other input formats (upstream [\#1703](https://github.com/uclouvain/openjpeg/pull/1703), with unit test)
 
 ### Build system
