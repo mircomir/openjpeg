@@ -434,8 +434,8 @@ Non-security (optional assessment):
   plus, on top of it, the 2.6.2 content: `390f7e50` (fix #1682 +
   NEWS/CHANGELOG/handoff), `b29355a8` (fix #1702 +
   NEWS/CHANGELOG/handoff), `bcc8f2ba` (fix #1703 + upstream test +
-  NEWS/CHANGELOG/handoff), doc commits, and the 2.6.2 version bump
-  (commit hash recorded below).
+  NEWS/CHANGELOG/handoff), doc commits, and `ad00f35d` (2.6.2 version
+  bump + NEWS/CHANGELOG/handoff).
 - Working tree: clean.
 - Remaining release steps (user): tag `2.6.2` on the release line
   (no `v` prefix, per fork convention; `2.6.1` is already tagged at
