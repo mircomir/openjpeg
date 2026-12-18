@@ -52,10 +52,11 @@ tile-part interleaved (#1644), warning fixes, CMake ≥ 3.10, pkgconfig fix.
 ## Fixes APPLIED in this session — COMMITTED
 
 ### upstream PR #1702 — keep earlier layers of truncated code-blocks (`opj_t2_read_packet_data`)
-Non-security fix (partial-decode quality), applied 2026-12-18 on
-`more_fixes`. **User decision: apply without test** (upstream includes
-none; dynamic verification below is the regression record). Changelog
-updated ("Bug fixes" section — it is not a security fix).
+Non-security fix (partial-decode quality). Commit `b29355a8`
+(on `more_fixes`, 2026-12-18). **User decision: apply without test**
+(upstream includes none; dynamic verification below is the regression
+record). Changelog updated ("Bug fixes" section — it is not a
+security fix).
 - Behavior: in non-strict mode (`-allow-partial`), cblocks whose
   current-layer data is cut off by the end of the codestream now keep
   the data of their earlier complete layers instead of being marked
@@ -363,6 +364,7 @@ Non-security (optional assessment):
   `8314119b`); branch history per reflog: `2_6_1` → `RB-2.6` →
   `more_fixes`. All applied security fixes verified present on
   `more_fixes`; on top of it: `390f7e50` (fix #1682 +
+  NEWS/CHANGELOG/handoff) and `b29355a8` (fix #1702 +
   NEWS/CHANGELOG/handoff).
 - Working tree: clean.
 - Remaining release steps (user): tag `v2.6.1` on the release line;
