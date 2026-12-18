@@ -26,7 +26,7 @@ include_regular_expression("^.*$")
 # OPENJPEG version number, useful for packaging and doxygen doc:
 set(OPENJPEG_VERSION_MAJOR 2)
 set(OPENJPEG_VERSION_MINOR 6)
-set(OPENJPEG_VERSION_BUILD 1)
+set(OPENJPEG_VERSION_BUILD 2)
 set(OPENJPEG_VERSION
   "${OPENJPEG_VERSION_MAJOR}.${OPENJPEG_VERSION_MINOR}.${OPENJPEG_VERSION_BUILD}")
 set(PACKAGE_VERSION
@@ -57,6 +57,7 @@ set(PACKAGE_VERSION
 #   2.5.3 |  7
 #   2.5.4 |  7
 #   2.6.1 |  8
+#   2.6.2 |  8
 # above is the recommendation by the OPJ team, except 2.6.1: the layout of
 # opj_image_t changed (new EXIF/XMP and resolution-box fields), which breaks
 # the ABI compared to 2.5.4, so the SOVERSION is bumped to 8.

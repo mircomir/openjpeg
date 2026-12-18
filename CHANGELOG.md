@@ -1,5 +1,15 @@
 # Changelog
 
+## [v2.6.2](https://github.com/mircomir/openjpeg/releases/v2.6.2) (2026-12-18)
+
+[Full Changelog](https://github.com/mircomir/openjpeg/compare/v2.6.1...v2.6.2)
+
+**Merged pull requests:**
+
+- opj\_decompress: size PGX component output filenames correctly, fixing a stack/heap buffer overflow with 10+ components and a long output path [\#1682](https://github.com/uclouvain/openjpeg/pull/1682) ([cla7aye15I4nd](https://github.com/cla7aye15I4nd))
+- opj\_t2: keep earlier layers of truncated code-blocks during partial (non-strict) decode instead of discarding them [\#1702](https://github.com/uclouvain/openjpeg/pull/1702) ([TommyTheTerrible](https://github.com/TommyTheTerrible))
+- pgxtoimage(): fix reference grid when image offset or subsampling is used (with unit test) [\#1703](https://github.com/uclouvain/openjpeg/pull/1703) ([fakstos](https://github.com/fakstos))
+
 ## [v2.6.1](https://github.com/mircomir/openjpeg/releases/v2.6.1) (2026-12-15)
 
 [Full Changelog](https://github.com/mircomir/openjpeg/compare/v2.5.4...v2.6.1)
