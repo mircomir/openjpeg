@@ -1,15 +1,15 @@
-# Handoff — fork OpenJPEG, branch `2_6_1`
+# Handoff — fork OpenJPEG, branch `more_fixes`
 
 > This file is the reference for the state of the work on the
 > `mircomir/openjpeg` fork. Update it on every change applied (fixes,
 > version, changelog, user decisions).
 
-**Last updated:** 2026-12-15
+**Last updated:** 2026-12-18
 
 ## Objective
 
 Prepare the **OpenJPEG 2.6.1** release (NOT released yet) on branch
-`2_6_1`, starting from v2.5.4 + the commits already present in the fork,
+`more_fixes`, starting from v2.5.4 + the commits already present in the fork,
 adding the open upstream security fixes (one at a time, per user decision)
 and documenting everything in `NEWS.md` / `CHANGELOG.md`.
 
@@ -50,6 +50,52 @@ Other post-2.5.4 commits in the fork (not security): EXIF/XMP Photoshop
 tile-part interleaved (#1644), warning fixes, CMake ≥ 3.10, pkgconfig fix.
 
 ## Fixes APPLIED in this session — COMMITTED
+
+### upstream PR #1682 — stack/heap buffer overflow in `imagetopgx()` (`opj_decompress`)
+Applied 2026-12-18, branch `more_fixes`. **User decision: apply the
+exact upstream fix** (after local reproduction, see below). Changelog
+updated. No regression test (upstream includes none; the bug is
+CLI-tool-only and the dynamic verification below is the regression
+record).
+- Bug: `imagetopgx()` (`src/bin/jp2/convert.c`) sizes the component
+  suffix for a 1-digit index (`total = dotpos + 1 + 1 + 4`) but
+  writes it with `sprintf(name + dotpos, "_%u.pgx", compno)`. A valid
+  J2K with ≥10 components (SIZ nc up to 255) writes 2–3 digits →
+  out-of-bounds write into the `bname[256]` stack buffer (output
+  path ≤254 chars) or the `malloc(total + 1)` heap allocation (≥255).
+  The old code also had a potential `size_t` underflow when
+  `strlen(outfile) < 4` (unreachable via the CLI, which only passes
+  `*.pgx`). **Security bug, CLI tool only** (not the library); low
+  practical severity: needs a 10+-component image AND a ≥253-char PGX
+  output path from the caller (`-o` / `-ImgDir -OutFor pgx`); the PR
+  author found no upload-to-exploit path in downstream applications.
+  The PR is still WIP/draft upstream.
+- Fix (exact upstream patch, 1 hunk + 4 renames in `convert.c`):
+  pre-format the suffix with `snprintf()`, compute the exact
+  prefix+suffix+NUL size, choose stack buffer vs heap allocation from
+  that size, reject over-long names with an error.
+- Verification (2026-12-18, out-of-repo temp tree):
+  - Static: `src/bin/jp2/convert.c` is **byte-identical** to upstream
+    `8314119b` (our sync point) — the exact revision the PR author
+    tested with ASan on macOS (stack overflows at path lengths
+    253–254, heap overflows at 255–260, clean after the fix);
+    overflow arithmetic confirmed (path 254 → 258-byte string in a
+    256-byte stack buffer; path 256 → 260-byte string in a
+    259-byte heap allocation, at compno=10).
+  - Dynamic: 11-component 16×16 8-bit J2K (600 B) generated with
+    `opj_compress -F 16,16,11,8,u -n 5` from a 2816-byte RAW input.
+    **Heap case reproduced unpatched** (256-char PGX path, plain
+    Debug build + Windows PageHeap): CRT "HEAP CORRUPTION DETECTED
+    ... wrote to memory after end of heap buffer" in
+    `opj_decompress`. **Patched build, same command: clean** — all 11
+    PGX files generated, byte-identical (SHA-256) to the unpatched
+    output on a short path (the fix changes no data).
+  - Stack case (253–254-char path) NOT caught locally by MSVC ASan
+    nor Clang ASan (`clang-cl`): a control test showed both miss
+    uninstrumented CRT `sprintf` writes into undetectable stack
+    regions (the MSVC ASan interceptor catches `memcpy` OOB reads,
+    not `sprintf` writes); covered by the static analysis above +
+    the author's macOS ASan report on the byte-identical code.
 
 ### upstream PR #1699 — division by zero in `opj_tcd_get_decoded_tile_size()`
 Commit `16215fc3`. **User decision:** confirmed correct, keep it.
@@ -237,7 +283,10 @@ Non-security (optional assessment):
 - #1703 (Dec 14) pgxtoimage: reference grid with offset/subsampling
 - #1698 (Dec 11) SSE2 path `dc_level_shift_decode` irreversible (perf)
 - #1696 (Dec 10) HTJ2K decode with placeholder passes
-- #1682 (Nov 9, WIP) PGX filename sizing
+- ~~#1682~~ (Nov 9, WIP) PGX filename sizing — **reclassified
+  2026-12-18: it IS a security bug (stack + heap overflow in the CLI
+  tool `opj_decompress`, `imagetopgx()`)**, now tracked under "Fixes
+  evaluated but NOT applied"
 - #1677 (Oct 17) macOS: CLI library lookup after relocation
 - #1672 (Oct 4) `opj_decompress`: `-keep-colorspace` + planar RAW/YUV
 - #1691 (Dec 2) INSTALL.md openSUSE (doc)
@@ -282,29 +331,21 @@ Non-security (optional assessment):
    `README.md`, `NEWS.md`, `AUTHORS.md`, `CHANGELOG.md` (2026-12-15);
    rule recorded in `AGENTS.md`.
 
-## Git status (as of 2026-12-15)
+## Git status (as of 2026-12-18)
 
-- Branch: `2_6_1`, commits: `4a6575c8` (release prep) → `16215fc3`
-  (fix #1699 + test + NEWS/CHANGELOG) → `4ebde221` (README "About this
-  fork" + `doc/Agents/` handoff) → `25f56422` (AGENTS.md + handoff
-  rewritten in English) → `ad3b9cd7` (fix #1693 + NEWS/CHANGELOG)
-  → `a2fd740f` (AGENTS.md generic references; handoff: #1693 applied)
-  → `da496ccc` (AGENTS.md: NEWS/CHANGELOG upkeep; handoff: #1690
-  skipped as duplicate) → `b61b79dd` (SOVERSION 7 → 8; NEWS API/ABI
-  statement; handoff: API/ABI audit) → `944e9b9b` (AGENTS.md
-  no-machine-specific-content rule; handoff: remove absolute temp
-  path, log full 73-PR rescan) → `57136891` (fix #1657, exact
-  upstream 2-line DWT fix; NEWS/CHANGELOG; handoff: #1657 verified +
-  applied)
-- Working tree: clean (no uncommitted changes).
-- Release branch (2026-12-15, user): the fork's primary branch is
-  `RB-2.6` (created on GitHub at the upstream sync point
-  `8314119b`; upstream master has not advanced since the sync).
-  `2_6_1` (19 commits ahead) will be merged into `RB-2.6` by the
-  user; the old `patched_master` branch will be deleted. Tag
-  `2.6.0` already exists on the fork, pointing at `bdc11ff1` (the
-  PR #3 backport commit). `v2.6.1` will be tagged on `RB-2.6`
-  after the merge.
+- Branch: `more_fixes`, HEAD `25ed05a1` "OpenJPEG 2.6.1 release
+  line (#4)" — the whole `2_6_1` work (release prep `4a6575c8`,
+  fixes #1699 `16215fc3`, #1693 `ad3b9cd7`, #1657 `57136891`,
+  doc/SOVERSION/AGENTS commits) merged into the release line by the
+  user as fork PR #4 (single commit on top of the upstream sync point
+  `8314119b`); branch history per reflog: `2_6_1` → `RB-2.6` →
+  `more_fixes`. All applied security fixes verified present on
+  `more_fixes`; on top of it: the #1682 fix commit (see "Fixes
+  APPLIED in this session").
+- Working tree: clean.
+- Remaining release steps (user): tag `v2.6.1` on the release line;
+  tag `2.6.0` already exists on the fork, pointing at `bdc11ff1`
+  (the PR #3 backport commit).
 
 ## API/ABI audit against v2.5.4 (2026-12-15)
 
@@ -336,7 +377,8 @@ comes from the fork's own commits). Findings:
 
 1. #1657 applied (exact upstream 2-line DWT fix, no test — upstream
    has none; dynamically verified before and after).
-2. Security queue from the full PR rescan: **exhausted (2026-12-15)** —
+2. Security queue from the full PR rescan: **exhausted** —
+   #1682 applied (2026-12-18, after local reproduction);
    #1624/#1616 (CVE-2023-39327) skipped, to re-verify in the future;
    #1131/#1442/#1219/#1171 skipped (see "Fixes evaluated but NOT
    applied").
@@ -350,5 +392,5 @@ comes from the fork's own commits). Findings:
    Data-dependent tests (`ETS-*`/`NR-*`/`testjp2`, ~1300) were NOT run:
    they need an `openjpeg-data` clone at `../data` (or
    `OPJ_DATA_ROOT`) — optional, not done.
-4. Remaining release steps (user): merge `2_6_1` into `RB-2.6`, tag
-   `v2.6.1`, delete `patched_master`.
+4. Remaining release steps (user): tag `v2.6.1` on the release line
+   (branch `more_fixes`).

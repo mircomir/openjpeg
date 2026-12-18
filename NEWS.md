@@ -28,6 +28,7 @@ recompiled against the 2.6.1 headers.
 * tcd: avoid division by zero in opj\_tcd\_get\_decoded\_tile\_size() when a subsampled component has zero width (upstream [\#1699](https://github.com/uclouvain/openjpeg/pull/1699), with unit test)
 * opj\_j2k: fix out-of-bounds read in opj\_j2k\_get\_tile\_data() when the image origin is not a multiple of the component subsampling (upstream [\#1693](https://github.com/uclouvain/openjpeg/pull/1693))
 * opj\_dwt: fix data loss / assert in the forward DWT horizontal pass when a resolution level has zero width (upstream [\#1657](https://github.com/uclouvain/openjpeg/pull/1657))
+* opj\_decompress: size PGX component output filenames correctly, fixing a stack/heap buffer overflow with 10+ components and a long output path (upstream [\#1682](https://github.com/uclouvain/openjpeg/pull/1682))
 
 ### New Features
 
