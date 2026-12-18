@@ -52,11 +52,11 @@ tile-part interleaved (#1644), warning fixes, CMake ≥ 3.10, pkgconfig fix.
 ## Fixes APPLIED in this session — COMMITTED
 
 ### upstream PR #1682 — stack/heap buffer overflow in `imagetopgx()` (`opj_decompress`)
-Applied 2026-12-18, branch `more_fixes`. **User decision: apply the
-exact upstream fix** (after local reproduction, see below). Changelog
-updated. No regression test (upstream includes none; the bug is
-CLI-tool-only and the dynamic verification below is the regression
-record).
+Commit `390f7e50` (on `more_fixes`, 2026-12-18). **User decision:
+apply the exact upstream fix** (after local reproduction, see
+below). Changelog updated. No regression test (upstream includes
+none; the bug is CLI-tool-only and the dynamic verification below
+is the regression record).
 - Bug: `imagetopgx()` (`src/bin/jp2/convert.c`) sizes the component
   suffix for a 1-digit index (`total = dotpos + 1 + 1 + 4`) but
   writes it with `sprintf(name + dotpos, "_%u.pgx", compno)`. A valid
@@ -340,8 +340,8 @@ Non-security (optional assessment):
   user as fork PR #4 (single commit on top of the upstream sync point
   `8314119b`); branch history per reflog: `2_6_1` → `RB-2.6` →
   `more_fixes`. All applied security fixes verified present on
-  `more_fixes`; on top of it: the #1682 fix commit (see "Fixes
-  APPLIED in this session").
+  `more_fixes`; on top of it: `390f7e50` (fix #1682 +
+  NEWS/CHANGELOG/handoff).
 - Working tree: clean.
 - Remaining release steps (user): tag `v2.6.1` on the release line;
   tag `2.6.0` already exists on the fork, pointing at `bdc11ff1`
