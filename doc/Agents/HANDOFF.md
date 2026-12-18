@@ -51,6 +51,48 @@ tile-part interleaved (#1644), warning fixes, CMake ≥ 3.10, pkgconfig fix.
 
 ## Fixes APPLIED in this session — COMMITTED
 
+### upstream PR #1703 — reference grid of `pgxtoimage()` with offset/subsampling (`opj_compress`)
+Non-security fix (CLI tool correctness), applied 2026-12-18 on
+`more_fixes` **with the upstream unit test**. Commit hash recorded
+below in the second commit. **User decision: apply (with the PR's
+test)** after the security verification below. Changelog updated
+("Bug fixes" section — it is not a security fix).
+- Bug: `pgxtoimage()` (`src/bin/jp2/convert.c`) did not honour `-d`
+  (image offset) / `-s` (subsampling) like the other input formats:
+  `image->y0` was copied from `x0` (typo), `x1/y1` were the
+  offset-inflated component sizes instead of reference-grid
+  coordinates, and the component was sized
+  `x0+(w-1)*dx+1 × y0+(h-1)*dy+1` instead of the file size `w×h`
+  (with `-d 100000,100000` a ~4 GB allocation → OOM).
+- Fix (exact upstream patch, 2 hunks in `convert.c` + self-contained
+  test `tests/test_pgx_image_offset.c`, CMakeLists adapted to the
+  fork's test list): component size = file size; `x0/y0` = offsets;
+  `x1/y1 = offset + (size-1)*subsample + 1` — the same convention
+  as the pnm/raw/tga readers.
+- Security review of the fix (2026-12-18): the component buffer is
+  exactly `w×h` (the reader loop writes exactly `w*h` samples;
+  `opj_image_create` allocates with an overflow guard,
+  `image.c:70-75`) — strictly smaller than before, so no new OOB is
+  possible; the grid arithmetic is the same uint32 expression already
+  present in the pnm/tga readers (no new overflow class); a wrapped
+  `x1` from extreme CLI values is rejected by the encoder validation
+  ("Tile X coordinates are not supported") — clean error, no memory
+  access. The input vector is a CLI argument, not file content.
+- Verification (2026-12-18, out-of-repo temp tree): ASan+UBSan Debug
+  builds, baseline (branch) vs patched (branch + #1703). Upstream
+  test `test_pgx_image_offset` (4 `-d`/`-s` cases): baseline FAILS
+  with the documented symptoms (y0=x0 typo; components 4×8 / 9×3 /
+  11×11 instead of 4×3), patched PASSES. End-to-end `opj_compress`
+  on a 64×48 PGX, 7 cases (default; `-d 5,7`; `-s 2,2`;
+  `-d 12,3 -s 2,1`; negative offset; max-int offset; `x1` wrap):
+  **0 sanitizer findings in the patched build on all cases**; the two
+  extreme cases are rejected cleanly. Default case: J2K outputs
+  bit-identical between the two builds (common path unchanged). The
+  baseline instead raises an ASan error on the x1-wrap case
+  ("requested allocation size … exceeds maximum supported size") — a
+  wrapped ~1.8 EB allocation from the old offset-inflated component
+  size: the fix also removes that pre-existing OOM-class hazard.
+
 ### upstream PR #1702 — keep earlier layers of truncated code-blocks (`opj_t2_read_packet_data`)
 Non-security fix (partial-decode quality). Commit `b29355a8`
 (on `more_fixes`, 2026-12-18). **User decision: apply without test**
@@ -312,7 +354,10 @@ compiled. Revisit only if the JPIP tool is ever enabled:
 - **#1656** (Jul 9) — `openjpip`: bound query-field copies in the parser
 
 Non-security (optional assessment):
-- #1703 (Dec 14) pgxtoimage: reference grid with offset/subsampling
+- ~~#1703~~ (Dec 14) pgxtoimage reference grid with
+  offset/subsampling — **applied 2026-12-18 with the upstream test**
+  (see "Fixes APPLIED in this session"); security of the fix verified
+  (no new issues; removes a pre-existing wrapped-allocation OOM hazard)
 - #1698 (Dec 11) SSE2 path `dc_level_shift_decode` irreversible (perf)
 - #1696 (Dec 10) HTJ2K decode with placeholder passes
 - ~~#1682~~ (Nov 9, WIP) PGX filename sizing — **reclassified
@@ -373,8 +418,10 @@ Non-security (optional assessment):
   `8314119b`); branch history per reflog: `2_6_1` → `RB-2.6` →
   `more_fixes`. All applied security fixes verified present on
   `more_fixes`; on top of it: `390f7e50` (fix #1682 +
-  NEWS/CHANGELOG/handoff) and `b29355a8` (fix #1702 +
-  NEWS/CHANGELOG/handoff).
+  NEWS/CHANGELOG/handoff), `b29355a8` (fix #1702 +
+  NEWS/CHANGELOG/handoff), and the #1703 commit (fix + upstream test
+  + NEWS/CHANGELOG/handoff; hash recorded in the follow-up doc
+  commit).
 - Working tree: clean.
 - Remaining release steps (user): tag `v2.6.1` on the release line;
   tag `2.6.0` already exists on the fork, pointing at `bdc11ff1`
@@ -414,6 +461,9 @@ comes from the fork's own commits). Findings:
    #1682 applied (2026-12-18, after local reproduction);
    #1702 applied as a non-security quality fix (2026-12-18, after
    sanitizer verification on a truncated-codestream corpus);
+   #1703 applied as a non-security CLI-tool fix with the upstream
+   test (2026-12-18, after ASan/UBSan verification, no security
+   issues introduced);
    #1624/#1616 (CVE-2023-39327) skipped, to re-verify in the future;
    #1131/#1442/#1219/#1171 skipped (see "Fixes evaluated but NOT
    applied").

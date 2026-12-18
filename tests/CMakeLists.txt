@@ -46,6 +46,10 @@ target_link_libraries(j2k_random_tile_access ${OPENJPEG_LIBRARY_NAME})
 add_executable(test_tile_part_interleaved test_tile_part_interleaved.c)
 target_link_libraries(test_tile_part_interleaved ${OPENJPEG_LIBRARY_NAME})
 
+add_executable(test_pgx_image_offset test_pgx_image_offset.c
+  ${OPENJPEG_SOURCE_DIR}/src/bin/jp2/convert.c)
+target_link_libraries(test_pgx_image_offset ${OPENJPEG_LIBRARY_NAME})
+
 add_executable(test_empty_resolution_encode test_empty_resolution_encode.c)
 target_link_libraries(test_empty_resolution_encode ${OPENJPEG_LIBRARY_NAME})
 
@@ -95,6 +99,10 @@ set_property(TEST rta5 APPEND PROPERTY DEPENDS tte5)
 # Non-regression test for issue #1558: tile-by-tile decoding of a codestream
 # whose tile-parts are interleaved across tiles (self-contained, no test data).
 add_test(NAME rta_interleaved_tile_parts COMMAND test_tile_part_interleaved)
+
+# Non-regression test: PGX input must honour the image offset (-d) and the
+# subsampling (-s) like the other input formats (self-contained, no test data).
+add_test(NAME pgx_image_offset COMMAND test_pgx_image_offset)
 
 # Non-regression test for encoding tiles whose lower resolution levels have no
 # rows (self-contained, no test data).
